@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LumaDrop</title></head><body style="margin:0;background:#eee7ff">
+<script>
+window.connectStudio=fn=>{
+  window.addEventListener("message",e=>{if(e.origin===location.origin&&e.source===parent&&e.data.type==="luma")fn(JSON.stringify(e.data.settings))});
+  parent.postMessage('ready',location.origin);
+};
+</script>
+<script src="flutter_bootstrap.js" async></script></body></html>

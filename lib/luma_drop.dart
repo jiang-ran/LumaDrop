@@ -15,6 +15,10 @@ class LumaDropBar extends StatefulWidget {
       required this.onChanged,
       this.accent,
       this.blur = 14,
+      this.height = 62,
+      this.iconSize = 21,
+      this.fontSize = 13,
+      this.lensWidth = 65,
       this.duration = const Duration(milliseconds: 560),
       this.expand = true,
       this.showThreads = true})
@@ -30,6 +34,7 @@ class LumaDropBar extends StatefulWidget {
   final ValueChanged<int> onChanged;
   final Color? accent;
   final double blur;
+  final double height, iconSize, fontSize, lensWidth;
   final Duration duration;
   final bool expand;
   final bool showThreads;
@@ -100,7 +105,9 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
         dark: dark,
         blur: widget.blur,
         child: LayoutBuilder(builder: (context, box) {
-          final extra = widget.expand && box.maxWidth >= count * 48 + 48 ? math.min(65.0, box.maxWidth * .16) : 0.0;
+          final extra = widget.expand && box.maxWidth >= count * 48 + 48
+              ? math.min(widget.lensWidth, math.min(box.maxWidth * .30, box.maxWidth - count * 48))
+              : 0.0;
           final unit = (box.maxWidth - extra) / count;
           double position(double x) =>
               (((rtl ? box.maxWidth - x : x) - extra * .5) / unit - .5).clamp(0.0, count - 1.0);
@@ -172,7 +179,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                           onTap: () => widget.onChanged(i),
                                           customBorder: const StadiumBorder(),
                                           child: ConstrainedBox(
-                                              constraints: const BoxConstraints(minHeight: 62),
+                                              constraints: BoxConstraints(minHeight: widget.height),
                                               child: Center(
                                                   child: Transform.scale(
                                                       scale: 1 + lift * .105,
@@ -182,7 +189,8 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                                               child: FittedBox(
                                                                   fit: BoxFit.scaleDown,
                                                                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                    Icon(widget.icons[i], size: 21, color: color),
+                                                                    Icon(widget.icons[i],
+                                                                        size: widget.iconSize, color: color),
                                                                     ClipRect(
                                                                         child: Align(
                                                                             alignment: AlignmentDirectional.centerStart,
@@ -196,13 +204,14 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                                                                     child: Text(widget.labels[i],
                                                                                         maxLines: 1,
                                                                                         style: TextStyle(
-                                                                                            fontSize: 13,
+                                                                                            fontSize: widget.fontSize,
                                                                                             fontWeight: FontWeight.w600,
                                                                                             letterSpacing: -.25,
                                                                                             color: color)))))),
                                                                   ])))
                                                           : Column(mainAxisSize: MainAxisSize.min, children: [
-                                                              Icon(widget.icons[i], size: 21, color: color),
+                                                              Icon(widget.icons[i],
+                                                                  size: widget.iconSize, color: color),
                                                               const SizedBox(height: 4),
                                                               Padding(
                                                                   padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -212,7 +221,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                                                           maxLines: 1,
                                                                           style: TextStyle(
                                                                               height: 1.2,
-                                                                              fontSize: 12,
+                                                                              fontSize: widget.fontSize - 1,
                                                                               fontWeight: selected
                                                                                   ? FontWeight.w700
                                                                                   : FontWeight.w500,
@@ -419,11 +428,21 @@ class _Glass extends CustomPainter {
 /// A pressable glass capsule. A null callback disables it.
 class LumaDropButton extends StatefulWidget {
   const LumaDropButton(
-      {super.key, required this.label, required this.onPressed, this.icon, this.accent, this.blur = 14})
+      {super.key,
+      required this.label,
+      required this.onPressed,
+      this.icon,
+      this.accent,
+      this.blur = 14,
+      this.height = 48,
+      this.iconSize = 18,
+      this.fontSize = 13,
+      this.horizontalPadding = 17})
       : assert(blur >= 0);
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
+  final double height, iconSize, fontSize, horizontalPadding;
   final Color? accent;
   final double blur;
   @override
@@ -467,18 +486,19 @@ class _ButtonState extends State<LumaDropButton> {
                 },
                 customBorder: const StadiumBorder(),
                 child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
+                    constraints: BoxConstraints(minHeight: widget.height),
                     child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
+                        padding: EdgeInsets.symmetric(horizontal: widget.horizontalPadding, vertical: 6),
                         child:
                             Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, color: accent, size: 18),
+                            Icon(widget.icon, color: accent, size: widget.iconSize),
                             const SizedBox(width: 9)
                           ],
                           Flexible(
                               child: Text(widget.label,
-                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: accent),
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.w600, fontSize: widget.fontSize, color: accent),
                                   textAlign: TextAlign.center))
                         ]))))));
   }
