@@ -10,7 +10,7 @@ import 'package:luma_drop_example/main.dart';
 void main() {
   testWidgets('switch gallery themes', (tester) async {
     await tester.pumpWidget(const Gallery());
-    await tester.tap(find.text('Red + Blue'));
+    await tester.tap(find.text('Amethyst'));
     await tester.pumpAndSettle();
     expect(find.text('Daylight'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
@@ -32,7 +32,7 @@ void main() {
         await loader.load();
       }
     });
-    Widget stage(bool night) => Theme(
+    Widget stage(bool night, String title) => Theme(
         data: ThemeData(fontFamily: 'Demo', brightness: night ? Brightness.dark : Brightness.light),
         child: Material(
             child: Backdrop(
@@ -53,7 +53,7 @@ void main() {
                         const Spacer(),
                         LumaDropButton(
                             icon: night ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                            label: night ? 'Red + Blue' : 'Daylight',
+                            label: title,
                             onPressed: () {}),
                       ]),
                       const SizedBox(height: 22),
@@ -62,36 +62,43 @@ void main() {
                           builder: (context, i, _) =>
                               LumaDropBar(index: i, labels: labels, icons: icons, onChanged: (n) => index.value = n)),
                     ])))));
+    await tester.binding.setSurfaceSize(const Size(928, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Widget card(int i) => SizedBox(
+        width: 464,
+        child: LumaColors(
+            palette: LumaPalette.values[i],
+            child: stage(
+                true,
+                const [
+                  'Amethyst',
+                  'Lagoon',
+                  'Champagne',
+                  'Rose',
+                  'Glacier',
+                  'Graphite',
+                  'Twilight',
+                  'Aurelia',
+                  'Sakura'
+                ][i])));
+    await tester.binding.setSurfaceSize(const Size(464, 650));
     await tester.pumpWidget(MaterialApp(
         home: Center(
             child: RepaintBoundary(
-                key: key,
-                child: SizedBox(
-                    width: 464,
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [stage(false), stage(true)]))))));
+                key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [card(6), card(7), card(8)])))));
     await tester.pumpAndSettle();
-    var frame = 0;
-    for (final i in [0, 1, 2, 3, 1, 0]) {
-      if (i != index.value) {
-        final targets = find.byIcon(icons[i]);
-        final points = [tester.getCenter(targets.first), tester.getCenter(targets.last)];
-        for (final p in points) {
-          await tester.tapAt(p);
-        }
-      }
+    final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    int number = 0;
+    for (final tab in [0, 1, 2, 3, 0]) {
+      index.value = tab;
       await tester.pump();
-      TestGesture? press;
-      for (int k = 0; k < 26; k++) {
-        if (k == 5 && (i == 0 || i == 3))
-          press = await tester.startGesture(tester.getCenter(find.text(i == 0 ? 'Daylight' : 'Red + Blue')));
-        if (k == 14) await press?.up();
-        await tester.pump(const Duration(milliseconds: 40));
-        final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      for (int i = 0; i < 16; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 1.6);
-          final data = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$path/${frame++}.png').writeAsBytesSync(data!.buffer.asUint8List());
-          image.dispose();
+          final img = await boundary.toImage(pixelRatio: 1.5);
+          final data = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('$path/${number++}.png').writeAsBytesSync(data!.buffer.asUint8List());
+          img.dispose();
         });
       }
     }

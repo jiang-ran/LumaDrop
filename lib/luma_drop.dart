@@ -4,6 +4,39 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+/// Night palettes use a dark base, two pools of light and two rim colors.
+enum LumaPalette {
+  amethyst(0x100d21, 0x553490, 0x30205a, 0xdcbaff, 0xffdb9f),
+  lagoon(0x041820, 0x00546b, 0x13736d, 0x78fbdb, 0x9adaff),
+  champagne(0x141211, 0x493425, 0x796044, 0xffdb94, 0xfff4de),
+  rose(0x24101e, 0x873d57, 0x532847, 0xffadc2, 0xffdbb7),
+  glacier(0x0b1628, 0x234779, 0x376990, 0x8cd9ff, 0xdceaff),
+  graphite(0x0e1015, 0x343840, 0x525869, 0xc1cadb, 0xffffff),
+  twilight(0x160e29, 0x6939b3, 0xb95288, 0xc699ff, 0xffda92, 0xff89bf),
+  aurelia(0x211124, 0x472080, 0xc1823f, 0xffcc71, 0xffadcc, 0xc59aff),
+  sakura(0x240d2a, 0xba467e, 0x5934ab, 0xff94be, 0xd8b4ff, 0xffdb99);
+
+  const LumaPalette(this._base, this._left, this._right, this._a, this._b, [this._mid]);
+  final int? _mid;
+  Color? get middle => _mid == null ? null : Color(0xff000000 | _mid);
+  final int _base, _left, _right, _a, _b;
+  Color get base => Color(0xff000000 | _base);
+  Color get left => Color(0xff000000 | _left);
+  Color get right => Color(0xff000000 | _right);
+  Color get shine => Color(0xff000000 | _a);
+  Color get edge => Color(0xff000000 | _b);
+}
+
+/// Applies a night palette to all descendant LumaDrop controls.
+class LumaColors extends InheritedWidget {
+  const LumaColors({super.key, required this.palette, required super.child});
+  final LumaPalette palette;
+  static LumaPalette of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LumaColors>()?.palette ?? LumaPalette.amethyst;
+  @override
+  bool updateShouldNotify(LumaColors oldWidget) => oldWidget.palette != palette;
+}
+
 /// Controlled glass navigation. Supply two to six short labels, matching icons
 /// and a bounded width. Update [index] in [onChanged] to commit a selection.
 class LumaDropBar extends StatefulWidget {
@@ -95,12 +128,13 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final palette = LumaColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final count = widget.labels.length;
     final still = MediaQuery.disableAnimationsOf(context);
     final ink = dark ? const Color(0xffe2e7ff) : const Color(0xff534b69);
-    final accent = widget.accent ?? _accent(dark);
+    final accent = widget.accent ?? _accent(dark, palette);
     return _Frost(
         dark: dark,
         blur: widget.blur,
@@ -157,7 +191,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                         final physical =
                             rtl ? (position: count - 1.0 - lens.position, pull: -lens.pull, squash: lens.squash) : lens;
                         return CustomPaint(
-                            painter: _Glass(physical, count, dark, accent, widget.showThreads, extra),
+                            painter: _Glass(physical, count, dark, accent, widget.showThreads, extra, palette),
                             child: Row(
                                 children: List.generate(count, (i) {
                               final selected = i == widget.index;
@@ -233,7 +267,8 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
   }
 }
 
-Color _accent(bool dark) => dark ? const Color(0xfff5f7ff) : const Color(0xff5920a4);
+Color _accent(bool dark, LumaPalette palette) =>
+    dark ? Color.lerp(palette.shine, Colors.white, .48)! : const Color(0xff5920a4);
 
 class _Frost extends StatelessWidget {
   const _Frost({this.enabled = true, required this.dark, required this.blur, required this.child});
@@ -243,6 +278,7 @@ class _Frost extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
+    final palette = LumaColors.of(context);
     final radius = BorderRadius.circular(100);
     return DecoratedBox(
         decoration: BoxDecoration(borderRadius: radius, boxShadow: [
@@ -260,12 +296,17 @@ class _Frost extends StatelessWidget {
                 child: DecoratedBox(
                     decoration: BoxDecoration(
                         borderRadius: radius,
-                        border: Border.all(color: dark ? const Color(0x748491cc) : Colors.white),
+                        border: Border.all(color: dark ? palette.shine.withValues(alpha: .38) : Colors.white),
                         gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: dark
-                                ? const [Color(0xa54e192e), Color(0xb8101630), Color(0xb0103371)]
+                                ? [
+                                    Color.lerp(palette.base, palette.left, .42)!.withValues(alpha: .7),
+                                    Color.lerp(palette.base, palette.middle ?? palette.base, .115)!
+                                        .withValues(alpha: .73),
+                                    Color.lerp(palette.base, palette.right, .42)!.withValues(alpha: .7)
+                                  ]
                                 : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
                     child: Material(
                         type: MaterialType.transparency,
@@ -274,7 +315,8 @@ class _Frost extends StatelessWidget {
 }
 
 class _Glass extends CustomPainter {
-  const _Glass(this.lens, this.count, this.dark, this.accent, this.threads, this.extra);
+  const _Glass(this.lens, this.count, this.dark, this.accent, this.threads, this.extra, this.palette);
+  final LumaPalette palette;
   final double extra;
   final _Lens lens;
   final int count;
@@ -328,7 +370,7 @@ class _Glass extends CustomPainter {
           stroke
             ..strokeWidth = (gold ? .65 : 1.1)
             ..color = gold
-                ? (dark ? const Color(0x6689bfff) : const Color(0x44eabe80))
+                ? (dark ? palette.edge.withValues(alpha: .44) : const Color(0x44eabe80))
                 : (dark ? Colors.white12 : Colors.white60),
         );
       }
@@ -341,7 +383,11 @@ class _Glass extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0x93ff324e), Color(0x1018246c), Color(0x96397aff)]
+              ? [
+                  palette.shine.withValues(alpha: .36),
+                  palette.middle?.withValues(alpha: .14) ?? palette.base.withValues(alpha: .08),
+                  palette.edge.withValues(alpha: .21)
+                ]
               : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
           stops: const [0, .52, 1],
         ).createShader(bounds),
@@ -363,9 +409,9 @@ class _Glass extends CustomPainter {
         ..shader = SweepGradient(
           colors: [
             Colors.white60,
-            dark ? const Color(0xff68baff) : const Color(0xffffedcc),
-            Colors.white70,
-            dark ? const Color(0xffff6178) : const Color(0xffacecff),
+            dark ? palette.edge : const Color(0xffffedcc),
+            dark ? palette.middle ?? Colors.white70 : Colors.white70,
+            dark ? palette.shine : const Color(0xffacecff),
             Colors.white,
             Colors.white54,
             Colors.white60
@@ -421,6 +467,7 @@ class _Glass extends CustomPainter {
   bool shouldRepaint(_Glass oldDelegate) =>
       oldDelegate.accent != accent ||
       oldDelegate.threads != threads ||
+      oldDelegate.palette != palette ||
       oldDelegate.extra != extra ||
       oldDelegate.lens != lens ||
       oldDelegate.dark != dark ||
@@ -456,8 +503,9 @@ class _ButtonState extends State<LumaDropButton> {
   double x = .32;
   @override
   Widget build(BuildContext context) {
+    final palette = LumaColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final accent = widget.accent ?? _accent(dark);
+    final accent = widget.accent ?? _accent(dark, palette);
     final enabled = widget.onPressed != null;
     return TweenAnimationBuilder<double>(
         tween: Tween(end: down && enabled ? 1.0 : 0.0),
@@ -472,7 +520,7 @@ class _ButtonState extends State<LumaDropButton> {
                     dark: dark,
                     blur: widget.blur,
                     enabled: enabled,
-                    child: CustomPaint(painter: _ButtonLight(t, x, accent, dark), child: child)))),
+                    child: CustomPaint(painter: _ButtonLight(t, x, accent, dark, palette), child: child)))),
         child: Builder(
             builder: (ctx) => InkWell(
                 splashFactory: NoSplash.splashFactory,
@@ -507,7 +555,8 @@ class _ButtonState extends State<LumaDropButton> {
 }
 
 class _ButtonLight extends CustomPainter {
-  const _ButtonLight(this.t, this.x, this.color, this.dark);
+  const _ButtonLight(this.t, this.x, this.color, this.dark, this.palette);
+  final LumaPalette palette;
   final bool dark;
   final double t, x;
   final Color color;
@@ -529,10 +578,10 @@ class _ButtonLight extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.1
           ..shader = LinearGradient(colors: [
-            Colors.white70,
-            dark ? const Color(0xeaff6979) : const Color(0x70b6eaff),
+            dark ? palette.middle ?? Colors.white70 : Colors.white70,
+            dark ? palette.shine : const Color(0x70b6eaff),
             Colors.white24,
-            dark ? const Color(0xff58aaff) : const Color(0xa6ffe4ba),
+            dark ? palette.edge : const Color(0xa6ffe4ba),
             Colors.white70
           ]).createShader(rect));
     c.save();
@@ -564,7 +613,8 @@ class _ButtonLight extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ButtonLight old) => old.dark != dark || old.t != t || old.color != color || old.x != x;
+  bool shouldRepaint(_ButtonLight old) =>
+      old.palette != palette || old.dark != dark || old.t != t || old.color != color || old.x != x;
 }
 
 class _Gleam extends StatefulWidget {
@@ -627,18 +677,21 @@ class _GleamState extends State<_Gleam> with TickerProviderStateMixin {
         if (!sweep.isAnimating) unawaited(sweep.forward(from: 0));
       },
       child: CustomPaint(
-          painter: active ? _LightPass(sweep, pulse, () => touch, widget.dark) : null, child: widget.child));
+          painter: active ? _LightPass(sweep, pulse, () => touch, widget.dark, LumaColors.of(context)) : null,
+          child: widget.child));
 }
 
 class _LightPass extends CustomPainter {
-  _LightPass(this.sweep, this.pulse, this.touch, this.dark) : super(repaint: Listenable.merge([sweep, pulse]));
+  _LightPass(this.sweep, this.pulse, this.touch, this.dark, this.palette)
+      : super(repaint: Listenable.merge([sweep, pulse]));
   final Animation<double> sweep, pulse;
+  final LumaPalette palette;
   final Offset Function() touch;
   final bool dark;
   @override
   void paint(Canvas c, Size size) {
-    final cold = dark ? const Color(0xff4bafff) : const Color(0xffaa74ff);
-    final warm = dark ? const Color(0xffff3454) : const Color(0xffffdd96);
+    final cold = dark ? palette.edge : const Color(0xffaa74ff);
+    final warm = dark ? palette.shine : const Color(0xffffdd96);
     final u = sweep.value;
     if (u > 0 && u < 1) {
       final box = (Offset.zero & size).deflate(1.6);
@@ -648,7 +701,11 @@ class _LightPass extends CustomPainter {
       final intensity = math.sin(math.pi * u);
       for (final offset in [0.0, .5]) {
         final head = ((u + offset) % 1) * length;
-        final tint = offset == 0 ? cold : warm;
+        final tint = dark && palette.middle != null
+            ? Color.lerp(offset == 0 ? cold : warm, palette.middle, math.sin(math.pi * u))!
+            : offset == 0
+                ? cold
+                : warm;
         for (var j = 0; j < 16; j++) {
           final f = 1 - j / 16;
           final start = (head - (j + 1) * length * .009) % length;
@@ -701,5 +758,6 @@ class _LightPass extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LightPass oldDelegate) => oldDelegate.dark != dark || oldDelegate.sweep != sweep;
+  bool shouldRepaint(_LightPass oldDelegate) =>
+      oldDelegate.dark != dark || oldDelegate.palette != palette || oldDelegate.sweep != sweep;
 }

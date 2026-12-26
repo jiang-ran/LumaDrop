@@ -40,38 +40,41 @@ class _StudioState extends State<Studio> {
     return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
-        home: Scaffold(
-            body: Backdrop(
-                night: dark,
-                child: Center(
-                    child: SingleChildScrollView(
-                        child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(key: ValueKey(epoch), mainAxisSize: MainAxisSize.min, children: [
-                              SizedBox(
-                                  width: n('width'),
-                                  child: LumaDropBar(
-                                      index: index,
-                                      labels: labels,
-                                      icons: icons,
-                                      onChanged: (i) => setState(() => index = i),
-                                      height: n('height'),
-                                      lensWidth: n('lens'),
-                                      iconSize: n('icon'),
-                                      fontSize: n('font'),
-                                      blur: n('blur'),
-                                      duration: Duration(milliseconds: n('duration').round()),
-                                      showThreads: values['threads'] == true)),
-                              const SizedBox(height: 36),
-                              LumaDropButton(
-                                  label: saved ? 'Saved' : 'Save',
-                                  icon: saved ? Icons.check_rounded : Icons.favorite_outline_rounded,
-                                  onPressed: () => setState(() => saved = !saved),
-                                  height: n('button'),
-                                  horizontalPadding: n('padding'),
-                                  iconSize: n('bi'),
-                                  fontSize: n('bf'),
-                                  blur: n('blur'))
-                            ])))))));
+        home: LumaColors(
+            palette:
+                LumaPalette.values.firstWhere((p) => p.name == values['palette'], orElse: () => LumaPalette.amethyst),
+            child: Scaffold(
+                body: Backdrop(
+                    night: dark,
+                    child: Center(
+                        child: SingleChildScrollView(
+                            child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(key: ValueKey(epoch), mainAxisSize: MainAxisSize.min, children: [
+                                  SizedBox(
+                                      width: n('width'),
+                                      child: LumaDropBar(
+                                          index: index,
+                                          labels: labels,
+                                          icons: icons,
+                                          onChanged: (i) => setState(() => index = i),
+                                          height: n('height'),
+                                          lensWidth: n('lens'),
+                                          iconSize: n('icon'),
+                                          fontSize: n('font'),
+                                          blur: n('blur'),
+                                          duration: Duration(milliseconds: n('duration').round()),
+                                          showThreads: values['threads'] == true)),
+                                  const SizedBox(height: 36),
+                                  LumaDropButton(
+                                      label: saved ? 'Saved' : 'Save',
+                                      icon: saved ? Icons.check_rounded : Icons.favorite_outline_rounded,
+                                      onPressed: () => setState(() => saved = !saved),
+                                      height: n('button'),
+                                      horizontalPadding: n('padding'),
+                                      iconSize: n('bi'),
+                                      fontSize: n('bf'),
+                                      blur: n('blur'))
+                                ]))))))));
   }
 }

@@ -2,13 +2,15 @@
 
 [中文](README.md) · [Flutter example](example/lib/main.dart)
 
-![Daylight and Midnight controls rendered in Flutter](docs/preview.gif)
+![Twilight, Aurelia and Sakura](docs/gradients.gif)
+
+![Six night palettes rendered in Flutter](docs/palettes.png)
 
 **LumaDropBar** is a controlled navigation bar with an elastic lens. Drag to preview a tab, release to commit, or cancel to return to the current selection. **LumaDropButton** is a standalone capsule with a touch-position highlight and spring release.
 
 The active tab expands to reveal its label. At narrow widths the bar stacks labels below icons. Set `expand: false` to keep this stacked layout at all widths.
 
-The Red + Blue preset uses a 400 px wide example, a 70 px bar and a 49 px action button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
+Wrap controls in LumaColors(palette: LumaPalette.lagoon, child: ...) to customize dark mode. The gallery uses a 400 px wide example, a 70 px bar and a 49 px action button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
 
 ## Add to a Flutter app
 
@@ -19,7 +21,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.4.1
+      ref: v0.5.0
 ```
 
 ```dart

@@ -42,7 +42,7 @@ class _GalleryState extends State<Gallery> {
                                     onChanged: (i) => setState(() => index = i)),
                                 const SizedBox(height: 36),
                                 LumaDropButton(
-                                    label: night ? 'Daylight' : 'Red + Blue',
+                                    label: night ? 'Daylight' : 'Amethyst',
                                     icon: night ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                                     onPressed: () => setState(() => night = !night))
                               ]))))))));
@@ -56,11 +56,13 @@ class Backdrop extends StatelessWidget {
   final bool night;
   final Widget child;
   @override
-  Widget build(BuildContext context) => ClipRect(child: CustomPaint(painter: _Silk(night), child: child));
+  Widget build(BuildContext context) =>
+      ClipRect(child: CustomPaint(painter: _Silk(night, LumaColors.of(context)), child: child));
 }
 
 class _Silk extends CustomPainter {
-  const _Silk(this.night);
+  const _Silk(this.night, this.palette);
+  final LumaPalette palette;
   final bool night;
   @override
   void paint(Canvas c, Size s) {
@@ -72,12 +74,12 @@ class _Silk extends CustomPainter {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: night
-                      ? const [Color(0xff130c24), Color(0xff0a1028), Color(0xff050e22)]
+                      ? [palette.base, Color.lerp(palette.base, palette.left, .18)!, palette.base]
                       : const [Color(0xffece7ff), Color(0xfffff6f0), Color(0xffc7c2fa)])
               .createShader(rect));
     for (final (x, y, color) in [
-      (0.12, .69, night ? 0xffad1734 : 0xffbf98fd),
-      (.88, .25, night ? 0xff164dc1 : 0xffffd6c5)
+      (0.12, .69, night ? palette.left.toARGB32() : 0xffbf98fd),
+      (.88, .25, night ? palette.right.toARGB32() : 0xffffd6c5)
     ]) {
       c.drawCircle(
           Offset(s.width * x, s.height * y),
@@ -85,6 +87,18 @@ class _Silk extends CustomPainter {
           Paint()
             ..shader = RadialGradient(colors: [Color(color), Color(color).withValues(alpha: 0)])
                 .createShader(Rect.fromCircle(center: Offset(s.width * x, s.height * y), radius: s.longestSide * .6)));
+    }
+    if (night && palette.middle != null) {
+      final glow = palette == LumaPalette.twilight ? palette.edge : palette.middle!;
+      final center = Offset(s.width * (palette == LumaPalette.sakura ? .18 : .77),
+          s.height * (palette == LumaPalette.twilight ? .94 : .08));
+      final radius = s.longestSide * .46;
+      c.drawCircle(
+          center,
+          radius,
+          Paint()
+            ..shader = RadialGradient(colors: [glow.withValues(alpha: .58), glow.withValues(alpha: 0)])
+                .createShader(Rect.fromCircle(center: center, radius: radius)));
     }
     for (int i = 0; i < 28; i++) {
       final path = Path();
@@ -103,11 +117,11 @@ class _Silk extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = i == 0 ? 1.3 : .6
             ..color = i == 0
-                ? (night ? const Color(0x9f95caff) : const Color(0x9ffbe2ab))
+                ? (night ? palette.edge.withValues(alpha: .6) : const Color(0x9ffbe2ab))
                 : Colors.white.withValues(alpha: (28 - i) * .009));
     }
   }
 
   @override
-  bool shouldRepaint(_Silk oldDelegate) => night != oldDelegate.night;
+  bool shouldRepaint(_Silk oldDelegate) => night != oldDelegate.night || palette != oldDelegate.palette;
 }
