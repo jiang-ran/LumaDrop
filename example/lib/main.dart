@@ -25,10 +25,10 @@ class _GalleryState extends State<Gallery> {
                       child: SingleChildScrollView(
                           padding: const EdgeInsets.all(18),
                           child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 470),
+                              constraints: const BoxConstraints(maxWidth: 400),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.water_drop_outlined,
-                                    size: 50, color: night ? Colors.lightBlueAccent : Colors.deepPurple),
+                                    size: 50, color: night ? const Color(0xffadffdc) : Colors.deepPurple),
                                 const SizedBox(height: 16),
                                 const Text('LumaDrop',
                                     style: TextStyle(fontSize: 48, fontWeight: FontWeight.w700, letterSpacing: -2.6)),
@@ -40,9 +40,9 @@ class _GalleryState extends State<Gallery> {
                                     labels: labels,
                                     icons: icons,
                                     onChanged: (i) => setState(() => index = i)),
-                                const SizedBox(height: 34),
+                                const SizedBox(height: 36),
                                 LumaDropButton(
-                                    label: night ? 'Daylight' : 'Midnight',
+                                    label: night ? 'Daylight' : 'Emerald',
                                     icon: night ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                                     onPressed: () => setState(() => night = !night))
                               ]))))))));
@@ -72,12 +72,12 @@ class _Silk extends CustomPainter {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: night
-                      ? const [Color(0xff101327), Color(0xff1d2d57), Color(0xff080f1e)]
+                      ? const [Color(0xff071f19), Color(0xff10362b), Color(0xff061916)]
                       : const [Color(0xffece7ff), Color(0xfffff6f0), Color(0xffc7c2fa)])
               .createShader(rect));
     for (final (x, y, color) in [
-      (0.12, .69, night ? 0xff334eb9 : 0xffbf98fd),
-      (.88, .25, night ? 0xff166488 : 0xffffd6c5)
+      (0.12, .69, night ? 0xff12684f : 0xffbf98fd),
+      (.88, .25, night ? 0xff40765b : 0xffffd6c5)
     ]) {
       c.drawCircle(
           Offset(s.width * x, s.height * y),

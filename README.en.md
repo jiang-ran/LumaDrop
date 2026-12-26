@@ -8,7 +8,7 @@
 
 The active tab expands to reveal its label. At narrow widths the bar stacks labels below icons. Set `expand: false` to keep this stacked layout at all widths.
 
-Version 0.3 uses minimum heights of 62 logical pixels for the bar and 48 for the button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
+The Emerald preset uses a 400 px wide example, a 70 px bar and a 49 px action button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
 
 ## Add to a Flutter app
 
@@ -19,7 +19,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.3.0
+      ref: v0.4.0
 ```
 
 ```dart
@@ -57,7 +57,7 @@ class _ControlsState extends State<Controls> {
 }
 ```
 
-Both controls follow theme brightness and reduced motion. Override `accent` or set `blur: 0` to skip backdrop blur. The lens simulates refraction by bending painted threads and scaling content. Give the bar bounded width, two to six matching icons and labels, and ideally 48 logical pixels per destination. Set `showThreads: false` to hide the threads or change the default 560 ms `duration`. Set `onPressed: null` to disable a button.
+Both controls follow theme brightness and reduced motion. Override `accent` or set `blur: 0` to skip backdrop blur. The lens simulates refraction by bending painted threads and scaling content. Give the bar bounded width, two to six matching icons and labels, and ideally 48 logical pixels per destination. Set `showThreads: false` to hide the threads or change the default 455 ms `duration`. Set `onPressed: null` to disable a button.
 
 ## Try the gallery
 

@@ -3,6 +3,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luma_drop/luma_drop.dart';
 
 void main() {
+  testWidgets('studio defaults match the 400 px reference layout', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(
+          width: 400,
+          child: LumaDropBar(
+            index: 0,
+            labels: const ['Home', 'Explore', 'Saved', 'Profile'],
+            icons: const [Icons.home, Icons.explore, Icons.star, Icons.person],
+            onChanged: (_) {},
+          )),
+      const SizedBox(height: 36),
+      LumaDropButton(label: 'Save', icon: Icons.favorite_outline_rounded, onPressed: () {}),
+    ]))));
+    final bar = find.byType(LumaDropBar);
+    final button = find.byType(LumaDropButton);
+    final nav = tester.widget<LumaDropBar>(bar);
+    final action = tester.widget<LumaDropButton>(button);
+    expect(tester.getSize(bar), const Size(400, 70));
+    expect(tester.getSize(button).height, 49);
+    expect(tester.getTopLeft(button).dy - tester.getBottomLeft(bar).dy, 36);
+    expect([nav.lensWidth, nav.iconSize, nav.fontSize, nav.blur, nav.duration.inMilliseconds], [20, 25, 13, 20, 455]);
+    expect(nav.showThreads, isTrue);
+    expect([action.horizontalPadding, action.iconSize, action.fontSize, action.blur], [22, 17, 16, 20]);
+    await tester.pumpAndSettle();
+  });
   testWidgets('selected tab expands only with enough room and opt-in style', (tester) async {
     for (final (width, expand) in [(400.0, true), (220.0, true), (400.0, false)]) {
       await tester.pumpWidget(MaterialApp(

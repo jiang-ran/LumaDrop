@@ -14,12 +14,12 @@ class LumaDropBar extends StatefulWidget {
       required this.icons,
       required this.onChanged,
       this.accent,
-      this.blur = 14,
-      this.height = 62,
-      this.iconSize = 21,
+      this.blur = 20,
+      this.height = 70,
+      this.iconSize = 25,
       this.fontSize = 13,
-      this.lensWidth = 65,
-      this.duration = const Duration(milliseconds: 560),
+      this.lensWidth = 20,
+      this.duration = const Duration(milliseconds: 455),
       this.expand = true,
       this.showThreads = true})
       : assert(blur >= 0 &&
@@ -99,7 +99,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final count = widget.labels.length;
     final still = MediaQuery.disableAnimationsOf(context);
-    final ink = dark ? const Color(0xffcad6ef) : const Color(0xff534b69);
+    final ink = dark ? const Color(0xffcae6dc) : const Color(0xff534b69);
     final accent = widget.accent ?? _accent(dark);
     return _Frost(
         dark: dark,
@@ -233,7 +233,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
   }
 }
 
-Color _accent(bool dark) => dark ? const Color(0xffacf2ff) : const Color(0xff5920a4);
+Color _accent(bool dark) => dark ? const Color(0xffadffdc) : const Color(0xff5920a4);
 
 class _Frost extends StatelessWidget {
   const _Frost({this.enabled = true, required this.dark, required this.blur, required this.child});
@@ -260,12 +260,12 @@ class _Frost extends StatelessWidget {
                 child: DecoratedBox(
                     decoration: BoxDecoration(
                         borderRadius: radius,
-                        border: Border.all(color: dark ? const Color(0x748eb3e5) : Colors.white),
+                        border: Border.all(color: dark ? const Color(0x7496e3bf) : Colors.white),
                         gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: dark
-                                ? const [Color(0x962a4166), Color(0x93152043), Color(0xc01c3751)]
+                                ? const [Color(0x96214b3c), Color(0x9309221e), Color(0xc014372b)]
                                 : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
                     child: Material(
                         type: MaterialType.transparency,
@@ -339,7 +339,7 @@ class _Glass extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0x8382dfff), Color(0x0b3594fa), Color(0x6083cdff)]
+              ? const [Color(0x8389ffd2), Color(0x0b38daa1), Color(0x6099f6b8)]
               : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
           stops: const [0, .52, 1],
         ).createShader(bounds),
@@ -359,11 +359,11 @@ class _Glass extends CustomPainter {
       stroke
         ..strokeWidth = 1.35
         ..shader = SweepGradient(
-          colors: const [
+          colors: [
             Colors.white60,
-            Color(0xffffedcc),
+            const Color(0xffffedcc),
             Colors.white70,
-            Color(0xffacecff),
+            dark ? const Color(0xffacffcf) : const Color(0xffacecff),
             Colors.white,
             Colors.white54,
             Colors.white60
@@ -433,11 +433,11 @@ class LumaDropButton extends StatefulWidget {
       required this.onPressed,
       this.icon,
       this.accent,
-      this.blur = 14,
-      this.height = 48,
-      this.iconSize = 18,
-      this.fontSize = 13,
-      this.horizontalPadding = 17})
+      this.blur = 20,
+      this.height = 49,
+      this.iconSize = 17,
+      this.fontSize = 16,
+      this.horizontalPadding = 22})
       : assert(blur >= 0);
   final String label;
   final IconData? icon;
@@ -470,7 +470,7 @@ class _ButtonState extends State<LumaDropButton> {
                     dark: dark,
                     blur: widget.blur,
                     enabled: enabled,
-                    child: CustomPaint(painter: _ButtonLight(t, x, accent), child: child)))),
+                    child: CustomPaint(painter: _ButtonLight(t, x, accent, dark), child: child)))),
         child: Builder(
             builder: (ctx) => InkWell(
                 splashFactory: NoSplash.splashFactory,
@@ -505,7 +505,8 @@ class _ButtonState extends State<LumaDropButton> {
 }
 
 class _ButtonLight extends CustomPainter {
-  const _ButtonLight(this.t, this.x, this.color);
+  const _ButtonLight(this.t, this.x, this.color, this.dark);
+  final bool dark;
   final double t, x;
   final Color color;
   @override
@@ -525,9 +526,13 @@ class _ButtonLight extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.1
-          ..shader = const LinearGradient(
-                  colors: [Colors.white70, Color(0x70b6eaff), Colors.white24, Color(0xa6ffe4ba), Colors.white70])
-              .createShader(rect));
+          ..shader = LinearGradient(colors: [
+            Colors.white70,
+            dark ? const Color(0x70b6ffcf) : const Color(0x70b6eaff),
+            Colors.white24,
+            const Color(0xa6ffe4ba),
+            Colors.white70
+          ]).createShader(rect));
     c.save();
     c.clipRRect(rim);
     final focus = Offset(x * s.width, s.height * .55);
@@ -557,7 +562,7 @@ class _ButtonLight extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ButtonLight old) => old.t != t || old.color != color || old.x != x;
+  bool shouldRepaint(_ButtonLight old) => old.dark != dark || old.t != t || old.color != color || old.x != x;
 }
 
 class _Gleam extends StatefulWidget {
@@ -630,7 +635,7 @@ class _LightPass extends CustomPainter {
   final bool dark;
   @override
   void paint(Canvas c, Size size) {
-    final cold = dark ? const Color(0xff7afaff) : const Color(0xffaa74ff);
+    final cold = dark ? const Color(0xff6affbc) : const Color(0xffaa74ff);
     const warm = Color(0xffffdd96);
     final u = sweep.value;
     if (u > 0 && u < 1) {

@@ -9,14 +9,14 @@ section{position:sticky;top:16px}.top,footer{padding:16px 20px;flex-wrap:wrap}st
 @media(max-width:850px){main{display:block}section{z-index:2;top:0}iframe{height:234px}aside{margin-top:12px}.top,footer{padding:9px 14px}header{height:64px}button{font-size:12px;padding:8px}footer span{display:none}b{font-size:19px}}
 </style>
 <header><b>LumaDrop</b><div><button id="reset">恢复默认</button> <button class="primary" id="code">导出 Flutter 代码</button></div></header>
-<main><section><div class="top"><strong>实时预览</strong><div id="theme"><button id="day">浅色</button><button id="night">深色</button><button id="replay">重播流光</button></div></div>
+<main><section><div class="top"><strong>实时预览</strong><div id="theme"><button id="day">浅色</button><button id="night">深色 · 墨绿</button><button id="replay">重播流光</button></div></div>
 <iframe id="preview" title="Flutter 交互预览"></iframe><footer><span>点击或拖动导航栏，试按下方 Save 按钮</span><small id="status">正在加载 Flutter…</small></footer></section>
 <aside><div class="top" style="padding:0"><strong>尺寸与动效</strong><select id="preset"><option value="0">自定义</option><option value="1">精巧</option><option value="2">标准</option><option value="3">宽松</option></select></div><div id="controls"></div>
 <div class="line"><label><input id="threads" type="checkbox"> 显示装饰光线</label><small>自动记住调整</small></div></aside></main>
 <dialog><strong>Flutter 控件参数</strong><textarea readonly></textarea><div class="line"><button id="close">关闭</button><button class="primary" id="copy">复制代码</button></div></dialog>
 <script>
-const $=id=>document.getElementById(id),frame=$('preview'),key='lumadrop-studio-1';
-const groups={'导航栏':[['width','整体宽度',260,680,444],['height','导航高度',48,96,62],['lens','展开增宽',0,125,65],['icon','图标大小',14,32,21],['font','文字大小',10,20,13]],'独立按钮':[['button','按钮高度',36,85,48],['padding','左右内边距',8,65,17],['bi','图标大小',12,32,18],['bf','文字大小',10,22,13]],'玻璃与动画':[['blur','磨砂强度',0,32,14],['duration','切换毫秒',100,1200,560]]};
+const $=id=>document.getElementById(id),frame=$('preview'),key='lumadrop-studio-emerald';
+const groups={'导航栏':[['width','整体宽度',260,680,400],['height','导航高度',48,96,70],['lens','展开增宽',0,125,20],['icon','图标大小',14,32,25],['font','文字大小',10,20,13]],'独立按钮':[['button','按钮高度',36,85,49],['padding','左右内边距',8,65,22],['bi','图标大小',12,32,17],['bf','文字大小',10,22,16]],'玻璃与动画':[['blur','磨砂强度',0,32,20],['duration','切换毫秒',100,1200,455]]};
 const defaults={night:false,threads:true};let ready=false;
 for(const [title,rows] of Object.entries(groups)){
  $('controls').insertAdjacentHTML('beforeend','<h3>'+title+'</h3>');
