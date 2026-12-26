@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:luma_drop/luma_drop.dart';
+
+void main() {
+  for (final rtl in [true, false]) {
+    for (final still in [true, false]) {
+      testWidgets('tap, reverse, release and cancel • rtl=$rtl reduced=$still', (tester) async {
+        var selected = 0;
+        final events = <int>[];
+        await tester.pumpWidget(MaterialApp(
+            home: MediaQuery(
+                data: MediaQueryData(disableAnimations: still, textScaler: const TextScaler.linear(1.6)),
+                child: Directionality(
+                    textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                    child: Center(
+                        child: SizedBox(
+                            width: 312,
+                            child: StatefulBuilder(
+                                builder: (context, setState) => LumaDropBar(
+                                      index: selected,
+                                      labels: const ['Home', 'Explore', 'Saved', 'Profile'],
+                                      icons: const [Icons.home, Icons.explore, Icons.star, Icons.person],
+                                      onChanged: (v) => setState(() {
+                                        selected = v;
+                                        events.add(v);
+                                      }),
+                                    ))))))));
+        Finder tab(int i) => find.byType(InkWell).at(i);
+        for (final i in [3, 1, 0]) {
+          await tester.tap(tab(i));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 85));
+        }
+        expect(events, [3, 1, 0]);
+        final drag = await tester.startGesture(tester.getCenter(tab(0)));
+        await drag.moveTo(tester.getCenter(tab(1)));
+        await tester.pump();
+        await drag.moveTo(tester.getCenter(tab(3)));
+        await tester.pump();
+        expect(selected, 0);
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(events, [3, 1, 0, 3]);
+        final canceled = await tester.startGesture(tester.getCenter(tab(3)));
+        await canceled.moveTo(tester.getCenter(tab(0)));
+        await tester.pump();
+        await canceled.cancel();
+        await tester.pumpAndSettle();
+        expect(events, [3, 1, 0, 3]);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+  testWidgets('capsule executes once and respects disabled state', (tester) async {
+    var calls = 0;
+    for (final enabled in [true, false]) {
+      await tester.pumpWidget(MaterialApp(
+          home: Center(
+              child: LumaDropButton(label: 'Save', icon: Icons.star, onPressed: enabled ? () => calls++ : null))));
+      final touch = await tester.startGesture(tester.getCenter(find.text('Save')));
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pump(const Duration(milliseconds: 150));
+      await touch.up();
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+    }
+  });
+}
