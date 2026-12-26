@@ -72,7 +72,13 @@ void main() {
     await tester.pumpAndSettle();
     var frame = 0;
     for (final i in [0, 1, 2, 3, 1, 0]) {
-      index.value = i;
+      if (i != index.value) {
+        final targets = find.byIcon(icons[i]);
+        final points = [tester.getCenter(targets.first), tester.getCenter(targets.last)];
+        for (final p in points) {
+          await tester.tapAt(p);
+        }
+      }
       await tester.pump();
       TestGesture? press;
       for (int k = 0; k < 26; k++) {

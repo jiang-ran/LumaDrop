@@ -8,6 +8,8 @@
 
 **LumaDropButton** 是可以独立使用的玻璃胶囊按钮。按下的位置决定高光中心，松手后按钮弹回原形。
 
+0.3 版将导航栏与按钮的最小高度分别调为 62 和 48 个逻辑像素。首次出现时，两束流光沿边缘滑过。触碰时，从指尖泛起双层水纹和星芒。流光结束后停止绘制，下一次触碰会再次点亮。系统减少动画时关闭这些光效。
+
 ## 接入
 
 在应用的 pubspec.yaml 中加入依赖，然后运行 `flutter pub get`。使用 Gitee 时把地址换成 `https://gitee.com/Jiang-Ran777/LumaDrop.git`。私有仓库需要对应平台的读取权限。
@@ -17,7 +19,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.2.0
+      ref: v0.3.0
 ```
 
 ```dart

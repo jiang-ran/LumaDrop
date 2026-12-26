@@ -8,6 +8,8 @@
 
 The active tab expands to reveal its label. At narrow widths the bar stacks labels below icons. Set `expand: false` to keep this stacked layout at all widths.
 
+Version 0.3 uses minimum heights of 62 logical pixels for the bar and 48 for the button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
+
 ## Add to a Flutter app
 
 Use the dependency below or substitute `https://gitee.com/Jiang-Ran777/LumaDrop.git`. Private repositories require read access. Run `flutter pub get` after editing pubspec.yaml.
@@ -17,7 +19,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.2.0
+      ref: v0.3.0
 ```
 
 ```dart

@@ -100,7 +100,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
         dark: dark,
         blur: widget.blur,
         child: LayoutBuilder(builder: (context, box) {
-          final extra = widget.expand && box.maxWidth >= count * 48 + 48 ? math.min(84.0, box.maxWidth * .195) : 0.0;
+          final extra = widget.expand && box.maxWidth >= count * 48 + 48 ? math.min(65.0, box.maxWidth * .16) : 0.0;
           final unit = (box.maxWidth - extra) / count;
           double position(double x) =>
               (((rtl ? box.maxWidth - x : x) - extra * .5) / unit - .5).clamp(0.0, count - 1.0);
@@ -167,10 +167,12 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                       onTap: () => widget.onChanged(i),
                                       excludeSemantics: true,
                                       child: InkWell(
+                                          splashFactory: NoSplash.splashFactory,
+                                          highlightColor: Colors.transparent,
                                           onTap: () => widget.onChanged(i),
                                           customBorder: const StadiumBorder(),
                                           child: ConstrainedBox(
-                                              constraints: const BoxConstraints(minHeight: 76),
+                                              constraints: const BoxConstraints(minHeight: 62),
                                               child: Center(
                                                   child: Transform.scale(
                                                       scale: 1 + lift * .105,
@@ -180,7 +182,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                                               child: FittedBox(
                                                                   fit: BoxFit.scaleDown,
                                                                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                    Icon(widget.icons[i], size: 25, color: color),
+                                                                    Icon(widget.icons[i], size: 21, color: color),
                                                                     ClipRect(
                                                                         child: Align(
                                                                             alignment: AlignmentDirectional.centerStart,
@@ -194,13 +196,13 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                                                                     child: Text(widget.labels[i],
                                                                                         maxLines: 1,
                                                                                         style: TextStyle(
-                                                                                            fontSize: 15,
+                                                                                            fontSize: 13,
                                                                                             fontWeight: FontWeight.w600,
                                                                                             letterSpacing: -.25,
                                                                                             color: color)))))),
                                                                   ])))
                                                           : Column(mainAxisSize: MainAxisSize.min, children: [
-                                                              Icon(widget.icons[i], size: 24, color: color),
+                                                              Icon(widget.icons[i], size: 21, color: color),
                                                               const SizedBox(height: 4),
                                                               Padding(
                                                                   padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -225,7 +227,8 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
 Color _accent(bool dark) => dark ? const Color(0xffacf2ff) : const Color(0xff5920a4);
 
 class _Frost extends StatelessWidget {
-  const _Frost({required this.dark, required this.blur, required this.child});
+  const _Frost({this.enabled = true, required this.dark, required this.blur, required this.child});
+  final bool enabled;
   final bool dark;
   final double blur;
   final Widget child;
@@ -255,7 +258,9 @@ class _Frost extends StatelessWidget {
                             colors: dark
                                 ? const [Color(0x962a4166), Color(0x93152043), Color(0xc01c3751)]
                                 : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
-                    child: Material(type: MaterialType.transparency, child: RepaintBoundary(child: child))))));
+                    child: Material(
+                        type: MaterialType.transparency,
+                        child: _Gleam(dark: dark, enabled: enabled, child: RepaintBoundary(child: child)))))));
   }
 }
 
@@ -274,7 +279,7 @@ class _Glass extends CustomPainter {
     final center = Offset((lens.position + .5) * unit + extra * .5, size.height / 2 - 2 * stretch);
     final rx = (extra > 0 ? (unit + extra) * .5 - 7 : math.min(unit * .465, 36.0)) *
         (1 + (extra > 0 ? .23 : .68) * stretch - .06 * lens.squash);
-    final ry = (size.height / 2 - 6) * (1 - .13 * stretch + .085 * lens.squash);
+    final ry = (size.height / 2 - 4.5) * (1 - .13 * stretch + .085 * lens.squash);
     final power = 2 / (2.14 + (extra > 0 ? 1.23 * (1 - stretch) : 0) + .27 * stretch);
     double signed(double v) => v.sign * math.pow(v.abs(), power).toDouble();
     Offset point(double angle) {
@@ -386,6 +391,17 @@ class _Glass extends CustomPainter {
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2)
             ..color = Colors.white54);
     }
+    if (stretch > .01) {
+      final a = -math.pi / 2 + lens.pull * 1.25;
+      final glint = point(a);
+      c.drawCircle(
+          glint,
+          6,
+          Paint()
+            ..color = Colors.white.withValues(alpha: .85 * stretch)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+      c.drawCircle(glint, 1.8, Paint()..color = Colors.white.withValues(alpha: stretch));
+    }
     final flare = point(-2.55 + .17 * lens.pull);
     c.drawCircle(Offset.lerp(center, flare, .78)!, 1.4, Paint()..color = Colors.white);
   }
@@ -434,9 +450,12 @@ class _ButtonState extends State<LumaDropButton> {
                 child: _Frost(
                     dark: dark,
                     blur: widget.blur,
+                    enabled: enabled,
                     child: CustomPaint(painter: _ButtonLight(t, x, accent), child: child)))),
         child: Builder(
             builder: (ctx) => InkWell(
+                splashFactory: NoSplash.splashFactory,
+                highlightColor: Colors.transparent,
                 onTap: widget.onPressed,
                 onTapDown: enabled
                     ? (event) {
@@ -448,18 +467,18 @@ class _ButtonState extends State<LumaDropButton> {
                 },
                 customBorder: const StadiumBorder(),
                 child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 54),
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
                         child:
                             Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, color: accent, size: 21),
+                            Icon(widget.icon, color: accent, size: 18),
                             const SizedBox(width: 9)
                           ],
                           Flexible(
                               child: Text(widget.label,
-                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: accent),
+                                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: accent),
                                   textAlign: TextAlign.center))
                         ]))))));
   }
@@ -519,4 +538,141 @@ class _ButtonLight extends CustomPainter {
 
   @override
   bool shouldRepaint(_ButtonLight old) => old.t != t || old.color != color || old.x != x;
+}
+
+class _Gleam extends StatefulWidget {
+  const _Gleam({required this.dark, required this.enabled, required this.child});
+  final bool dark, enabled;
+  final Widget child;
+  @override
+  State<_Gleam> createState() => _GleamState();
+}
+
+class _GleamState extends State<_Gleam> with TickerProviderStateMixin {
+  late final AnimationController sweep, pulse;
+  @override
+  void initState() {
+    super.initState();
+    sweep = AnimationController(vsync: this, duration: const Duration(milliseconds: 2060));
+    pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 640), value: 1);
+  }
+
+  Offset touch = Offset.zero;
+  bool active = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    sync();
+  }
+
+  @override
+  void didUpdateWidget(_Gleam old) {
+    super.didUpdateWidget(old);
+    sync();
+  }
+
+  void sync() {
+    final next = widget.enabled && !MediaQuery.disableAnimationsOf(context);
+    if (next == active) return;
+    active = next;
+    if (active) {
+      unawaited(sweep.forward(from: 0));
+    } else {
+      sweep.stop();
+      pulse.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    sweep.dispose();
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) {
+        if (!active) return;
+        touch = e.localPosition;
+        unawaited(pulse.forward(from: 0));
+        if (!sweep.isAnimating) unawaited(sweep.forward(from: 0));
+      },
+      child: CustomPaint(
+          painter: active ? _LightPass(sweep, pulse, () => touch, widget.dark) : null, child: widget.child));
+}
+
+class _LightPass extends CustomPainter {
+  _LightPass(this.sweep, this.pulse, this.touch, this.dark) : super(repaint: Listenable.merge([sweep, pulse]));
+  final Animation<double> sweep, pulse;
+  final Offset Function() touch;
+  final bool dark;
+  @override
+  void paint(Canvas c, Size size) {
+    final cold = dark ? const Color(0xff7afaff) : const Color(0xffaa74ff);
+    const warm = Color(0xffffdd96);
+    final u = sweep.value;
+    if (u > 0 && u < 1) {
+      final box = (Offset.zero & size).deflate(1.6);
+      final contour =
+          (Path()..addRRect(RRect.fromRectAndRadius(box, Radius.circular(size.height / 2)))).computeMetrics().first;
+      final length = contour.length;
+      final intensity = math.sin(math.pi * u);
+      for (final offset in [0.0, .5]) {
+        final head = ((u + offset) % 1) * length;
+        final tint = offset == 0 ? cold : warm;
+        for (var j = 0; j < 16; j++) {
+          final f = 1 - j / 16;
+          final start = (head - (j + 1) * length * .009) % length;
+          final piece = contour.extractPath(start, math.min(length, start + length * .0095));
+          c.drawPath(
+              piece,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeCap = StrokeCap.round
+                ..strokeWidth = 1.95 * f + .25
+                ..color = Color.lerp(tint, Colors.white, math.pow(f, 4).toDouble())!.withValues(alpha: f * intensity));
+        }
+        final p = contour.getTangentForOffset(head)!.position;
+        c.drawCircle(
+            p,
+            6,
+            Paint()
+              ..color = tint.withValues(alpha: intensity * .95)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+        c.drawCircle(p, 1.8, Paint()..color = Colors.white.withValues(alpha: intensity));
+      }
+    }
+    final t = pulse.value;
+    if (t >= 1) return;
+    final center = touch();
+    final r = Curves.easeOutCubic.transform(t) * size.height * .82;
+    final fade = (1 - t) * (1 - t);
+    c.drawCircle(center, r, Paint()..color = cold.withValues(alpha: .23 * fade));
+    for (final lag in [0.0, .17]) {
+      if (t <= lag) continue;
+      c.drawCircle(
+          center,
+          r * (1 - lag * 2),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6 * (1 - t) + .3
+            ..color = (lag == 0 ? Colors.white : cold).withValues(alpha: (1 - t) * .78));
+    }
+    for (int i = 0; i < 9; i++) {
+      final a = i * math.pi * 2 / 9 + .38;
+      final at = center + Offset.fromDirection(a, r * (.6 + .11 * (i % 4)));
+      final h = (i.isEven ? 4.5 : 2.8) * math.sin(math.pi * math.sqrt(t));
+      final pen = Paint()
+        ..strokeWidth = 1.35
+        ..strokeCap = StrokeCap.round
+        ..color = (i % 3 == 0 ? warm : Colors.white).withValues(alpha: 1 - t);
+      c.drawLine(at - Offset(0, h), at + Offset(0, h), pen);
+      c.drawLine(at - Offset(h * .72, 0), at + Offset(h * .72, 0), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LightPass oldDelegate) => oldDelegate.dark != dark || oldDelegate.sweep != sweep;
 }
