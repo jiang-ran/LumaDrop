@@ -13,7 +13,7 @@ void main() {
     await tester.tap(find.text('Midnight'));
     await tester.pumpAndSettle();
     expect(find.text('Daylight'), findsOneWidget);
-    await tester.tap(find.text('Saved'));
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded));
     await tester.pumpAndSettle();
     expect(tester.widget<LumaDropBar>(find.byType(LumaDropBar)).index, 2);
   });
@@ -82,7 +82,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 40));
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 2);
+          final image = await boundary.toImage(pixelRatio: 1.6);
           final data = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$path/${frame++}.png').writeAsBytesSync(data!.buffer.asUint8List());
           image.dispose();

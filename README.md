@@ -4,7 +4,7 @@
 
 ![浅紫日光与深蓝夜色两款主题的实际组件动画](docs/preview.gif)
 
-**LumaDropBar** 让一颗透明水滴跟随手指滑过导航栏。点击切换时，水滴拉长、收拢，图标和文字随之放大。拖动时松手确认，取消手势则回到原位。
+**LumaDropBar** 选中时展开玻璃胶囊和文字，其余标签仅显示图标。拖动时松手确认，取消手势则回到原位。宽度不足时自动改为上下排列，也可设置 `expand: false` 固定使用上下排列。
 
 **LumaDropButton** 是可以独立使用的玻璃胶囊按钮。按下的位置决定高光中心，松手后按钮弹回原形。
 
@@ -17,7 +17,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
 ```dart

@@ -16,6 +16,7 @@ class LumaDropBar extends StatefulWidget {
       this.accent,
       this.blur = 14,
       this.duration = const Duration(milliseconds: 560),
+      this.expand = true,
       this.showThreads = true})
       : assert(blur >= 0 &&
             labels.length >= 2 &&
@@ -30,6 +31,7 @@ class LumaDropBar extends StatefulWidget {
   final Color? accent;
   final double blur;
   final Duration duration;
+  final bool expand;
   final bool showThreads;
   @override
   State<LumaDropBar> createState() => _LumaDropBarState();
@@ -98,8 +100,10 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
         dark: dark,
         blur: widget.blur,
         child: LayoutBuilder(builder: (context, box) {
+          final extra = widget.expand && box.maxWidth >= count * 48 + 48 ? math.min(84.0, box.maxWidth * .195) : 0.0;
+          final unit = (box.maxWidth - extra) / count;
           double position(double x) =>
-              ((rtl ? box.maxWidth - x : x) * count / box.maxWidth - .5).clamp(0.0, count - 1.0);
+              (((rtl ? box.maxWidth - x : x) - extra * .5) / unit - .5).clamp(0.0, count - 1.0);
           void track(double x) {
             final next = position(x);
             clock.stop();
@@ -146,14 +150,16 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                         final physical =
                             rtl ? (position: count - 1.0 - lens.position, pull: -lens.pull, squash: lens.squash) : lens;
                         return CustomPaint(
-                            painter: _Glass(physical, count, dark, accent, widget.showThreads),
+                            painter: _Glass(physical, count, dark, accent, widget.showThreads, extra),
                             child: Row(
                                 children: List.generate(count, (i) {
                               final selected = i == widget.index;
                               final d = (i - lens.position).abs();
                               final lift = math.exp(-d * d * 6);
                               final color = Color.lerp(ink, accent, lift);
+                              final share = (1 - (i - lens.position.clamp(0.0, count - 1.0)).abs()).clamp(0.0, 1.0);
                               return Expanded(
+                                  flex: ((unit + extra * share) * 100).round().clamp(1, 1000000),
                                   child: Semantics(
                                       selected: selected,
                                       button: true,
@@ -168,23 +174,48 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
                                               child: Center(
                                                   child: Transform.scale(
                                                       scale: 1 + lift * .105,
-                                                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                        Icon(widget.icons[i], size: 24, color: color),
-                                                        const SizedBox(height: 4),
-                                                        Padding(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 7),
-                                                            child: FittedBox(
-                                                                fit: BoxFit.scaleDown,
-                                                                child: Text(widget.labels[i],
-                                                                    maxLines: 1,
-                                                                    style: TextStyle(
-                                                                        height: 1.2,
-                                                                        fontSize: 12,
-                                                                        fontWeight: selected
-                                                                            ? FontWeight.w700
-                                                                            : FontWeight.w500,
-                                                                        color: color)))),
-                                                      ])))))));
+                                                      child: extra > 0
+                                                          ? Padding(
+                                                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                              child: FittedBox(
+                                                                  fit: BoxFit.scaleDown,
+                                                                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                    Icon(widget.icons[i], size: 25, color: color),
+                                                                    ClipRect(
+                                                                        child: Align(
+                                                                            alignment: AlignmentDirectional.centerStart,
+                                                                            widthFactor: share,
+                                                                            child: Opacity(
+                                                                                opacity: ((share - .68) / .32)
+                                                                                    .clamp(0.0, 1.0),
+                                                                                child: Padding(
+                                                                                    padding: const EdgeInsetsDirectional
+                                                                                        .only(start: 8),
+                                                                                    child: Text(widget.labels[i],
+                                                                                        maxLines: 1,
+                                                                                        style: TextStyle(
+                                                                                            fontSize: 15,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            letterSpacing: -.25,
+                                                                                            color: color)))))),
+                                                                  ])))
+                                                          : Column(mainAxisSize: MainAxisSize.min, children: [
+                                                              Icon(widget.icons[i], size: 24, color: color),
+                                                              const SizedBox(height: 4),
+                                                              Padding(
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                                                                  child: FittedBox(
+                                                                      fit: BoxFit.scaleDown,
+                                                                      child: Text(widget.labels[i],
+                                                                          maxLines: 1,
+                                                                          style: TextStyle(
+                                                                              height: 1.2,
+                                                                              fontSize: 12,
+                                                                              fontWeight: selected
+                                                                                  ? FontWeight.w700
+                                                                                  : FontWeight.w500,
+                                                                              color: color)))),
+                                                            ])))))));
                             })));
                       })));
         }));
@@ -222,14 +253,15 @@ class _Frost extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: dark
-                                ? const [Color(0xd22a4166), Color(0xb8152043), Color(0xc01c3751)]
-                                : const [Color(0xe6ffffff), Color(0xaefaf5ff), Color(0xdfffffff)])),
+                                ? const [Color(0x962a4166), Color(0x93152043), Color(0xc01c3751)]
+                                : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
                     child: Material(type: MaterialType.transparency, child: RepaintBoundary(child: child))))));
   }
 }
 
 class _Glass extends CustomPainter {
-  const _Glass(this.lens, this.count, this.dark, this.accent, this.threads);
+  const _Glass(this.lens, this.count, this.dark, this.accent, this.threads, this.extra);
+  final double extra;
   final _Lens lens;
   final int count;
   final bool dark, threads;
@@ -237,12 +269,13 @@ class _Glass extends CustomPainter {
 
   @override
   void paint(Canvas c, Size size) {
-    final unit = size.width / count;
+    final unit = (size.width - extra) / count;
     final stretch = lens.pull.abs();
-    final center = Offset((lens.position + .5) * unit, size.height / 2 - 2 * stretch);
-    final rx = math.min(unit * .465, 36.0) * (1 + .68 * stretch - .10 * lens.squash);
-    final ry = (size.height / 2 - 4) * (1 - .13 * stretch + .085 * lens.squash);
-    final power = 2 / (2.14 + .27 * stretch);
+    final center = Offset((lens.position + .5) * unit + extra * .5, size.height / 2 - 2 * stretch);
+    final rx = (extra > 0 ? (unit + extra) * .5 - 7 : math.min(unit * .465, 36.0)) *
+        (1 + (extra > 0 ? .23 : .68) * stretch - .06 * lens.squash);
+    final ry = (size.height / 2 - 6) * (1 - .13 * stretch + .085 * lens.squash);
+    final power = 2 / (2.14 + (extra > 0 ? 1.23 * (1 - stretch) : 0) + .27 * stretch);
     double signed(double v) => v.sign * math.pow(v.abs(), power).toDouble();
     Offset point(double angle) {
       final x = signed(math.cos(angle));
@@ -252,13 +285,21 @@ class _Glass extends CustomPainter {
 
     final rim = Path()..addPolygon(List.generate(120, (i) => point(i * math.pi / 60)), true);
     final bounds = rim.getBounds();
+    c.save();
+    c.clipPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), rim));
+    c.drawPath(
+        rim.shift(const Offset(0, 3)),
+        Paint()
+          ..color = dark ? Colors.black38 : const Color(0x60543680)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    c.restore();
     final stroke = Paint()..style = PaintingStyle.stroke;
     // Bend the fine background threads only inside the moving lens.
     if (threads)
       for (final gold in [false, true]) {
         final path = Path();
         for (double x = 0; x <= size.width + 2; x += 2) {
-          final y = size.height * (.49 - .33 * math.sin(x / size.width * 6.2 + .4)) + (gold ? 3 : 0);
+          final y = size.height * (.77 - .065 * math.sin(x / size.width * 6.2 + .4)) + (gold ? 3 : 0);
           final v = Offset(x, y) - center;
           final r2 = math.pow(v.dx / rx, 2) + math.pow(v.dy / ry, 2);
           final p = center + v * (1 + .15 * math.max(0.0, 1.0 - (r2 * r2).toDouble()));
@@ -272,7 +313,7 @@ class _Glass extends CustomPainter {
           path,
           stroke
             ..strokeWidth = (gold ? .65 : 1.1)
-            ..color = gold ? const Color(0x58eabe80) : (dark ? Colors.white12 : Colors.white60),
+            ..color = gold ? const Color(0x44eabe80) : (dark ? Colors.white12 : Colors.white60),
         );
       }
     c.save();
@@ -284,15 +325,15 @@ class _Glass extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0x4282dfff), Color(0x0b3594fa), Color(0x3283cdff)]
-              : const [Color(0x80ffffff), Color(0x0da580d8), Color(0x70ffffff)],
+              ? const [Color(0x8382dfff), Color(0x0b3594fa), Color(0x6083cdff)]
+              : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
           stops: const [0, .52, 1],
         ).createShader(bounds),
     );
     c.drawPath(
       rim,
       stroke
-        ..strokeWidth = 6
+        ..strokeWidth = 8
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
         ..color = accent.withValues(alpha: dark ? .42 : .24),
     );
@@ -317,22 +358,46 @@ class _Glass extends CustomPainter {
         ).createShader(bounds),
     );
     stroke.shader = null;
-    for (final angle in [-2.35 + .22 * lens.pull, .73]) {
-      final arc = Path()
-        ..addPolygon(List.generate(22, (i) => Offset.lerp(center, point(angle + i * .032), .91)!), false);
+    for (final angle in [-2.78 + .17 * lens.pull, .36]) {
+      final arc = Path();
+      for (int i = 0; i <= 42; i++) {
+        final a = angle + i * .026;
+        final w = math.sin(i * math.pi / 42);
+        final p = Offset.lerp(center, point(a), .91)!;
+        if (i == 0) {
+          arc.moveTo(p.dx, p.dy);
+        } else {
+          arc.lineTo(p.dx, p.dy);
+        }
+        if (i > 0)
+          c.drawLine(
+              Offset.lerp(center, point(a - .026), .91)!,
+              p,
+              Paint()
+                ..strokeWidth = .25 + 1.95 * w
+                ..strokeCap = StrokeCap.round
+                ..color = Colors.white.withValues(alpha: w * .90));
+      }
       c.drawPath(
-        arc,
-        stroke
-          ..strokeWidth = 1.35
-          ..strokeCap = StrokeCap.round
-          ..color = angle < 0 ? Colors.white : Colors.white60,
-      );
+          arc,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2)
+            ..color = Colors.white54);
     }
+    final flare = point(-2.55 + .17 * lens.pull);
+    c.drawCircle(Offset.lerp(center, flare, .78)!, 1.4, Paint()..color = Colors.white);
   }
 
   @override
   bool shouldRepaint(_Glass oldDelegate) =>
-      oldDelegate.lens != lens || oldDelegate.dark != dark || oldDelegate.count != count;
+      oldDelegate.accent != accent ||
+      oldDelegate.threads != threads ||
+      oldDelegate.extra != extra ||
+      oldDelegate.lens != lens ||
+      oldDelegate.dark != dark ||
+      oldDelegate.count != count;
 }
 
 /// A pressable glass capsule. A null callback disables it.
@@ -424,13 +489,32 @@ class _ButtonLight extends CustomPainter {
           ..shader = const LinearGradient(
                   colors: [Colors.white70, Color(0x70b6eaff), Colors.white24, Color(0xa6ffe4ba), Colors.white70])
               .createShader(rect));
-    c.drawLine(
-        Offset(s.width * .21, 4),
-        Offset(s.width * (.42 + .23 * t), 4),
+    c.save();
+    c.clipRRect(rim);
+    final focus = Offset(x * s.width, s.height * .55);
+    c.drawCircle(
+        focus,
+        math.max(0.0, 8 + t * 36),
         Paint()
-          ..color = Colors.white70
-          ..strokeWidth = 1.2
-          ..strokeCap = StrokeCap.round);
+          ..style = PaintingStyle.stroke
+          ..color = Colors.white.withValues(alpha: t.clamp(0.0, 1.0) * .85)
+          ..strokeWidth = 2
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6));
+    for (final bottom in [false, true]) {
+      final y = bottom ? s.height - 4 : 4.0;
+      final band = Rect.fromLTWH(6, y - 2, s.width - 12, 4);
+      c.drawLine(
+          Offset(6, y),
+          Offset(s.width - 6, y),
+          Paint()
+            ..strokeWidth = 1.5
+            ..shader = LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: const [Color(0x00ffffff), Colors.white, Color(0x00ffffff)],
+                stops: [0, (bottom ? .7 : .25) + t * .18, 1]).createShader(band));
+    }
+    c.restore();
   }
 
   @override

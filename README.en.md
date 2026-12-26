@@ -6,6 +6,8 @@
 
 **LumaDropBar** is a controlled navigation bar with an elastic lens. Drag to preview a tab, release to commit, or cancel to return to the current selection. **LumaDropButton** is a standalone capsule with a touch-position highlight and spring release.
 
+The active tab expands to reveal its label. At narrow widths the bar stacks labels below icons. Set `expand: false` to keep this stacked layout at all widths.
+
 ## Add to a Flutter app
 
 Use the dependency below or substitute `https://gitee.com/Jiang-Ran777/LumaDrop.git`. Private repositories require read access. Run `flutter pub get` after editing pubspec.yaml.
@@ -15,7 +17,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
 ```dart

@@ -3,6 +3,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luma_drop/luma_drop.dart';
 
 void main() {
+  testWidgets('selected tab expands only with enough room and opt-in style', (tester) async {
+    for (final (width, expand) in [(400.0, true), (220.0, true), (400.0, false)]) {
+      await tester.pumpWidget(MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: width,
+            child: LumaDropBar(
+              index: 1,
+              expand: expand,
+              labels: const ['Home', 'Explore', 'Saved', 'Profile'],
+              icons: const [Icons.home, Icons.explore, Icons.star, Icons.person],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ));
+      final controls = find.byType(InkWell);
+      final first = tester.getSize(controls.at(0)).width;
+      final active = tester.getSize(controls.at(1)).width;
+      expect(active > first + 1, expand && width == 400);
+      expect(first, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+    }
+  });
   for (final rtl in [true, false]) {
     for (final still in [true, false]) {
       testWidgets('tap, reverse, release and cancel • rtl=$rtl reduced=$still', (tester) async {
