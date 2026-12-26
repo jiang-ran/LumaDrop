@@ -99,7 +99,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final count = widget.labels.length;
     final still = MediaQuery.disableAnimationsOf(context);
-    final ink = dark ? const Color(0xffcae6dc) : const Color(0xff534b69);
+    final ink = dark ? const Color(0xffe2e7ff) : const Color(0xff534b69);
     final accent = widget.accent ?? _accent(dark);
     return _Frost(
         dark: dark,
@@ -233,7 +233,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
   }
 }
 
-Color _accent(bool dark) => dark ? const Color(0xffadffdc) : const Color(0xff5920a4);
+Color _accent(bool dark) => dark ? const Color(0xfff5f7ff) : const Color(0xff5920a4);
 
 class _Frost extends StatelessWidget {
   const _Frost({this.enabled = true, required this.dark, required this.blur, required this.child});
@@ -260,12 +260,12 @@ class _Frost extends StatelessWidget {
                 child: DecoratedBox(
                     decoration: BoxDecoration(
                         borderRadius: radius,
-                        border: Border.all(color: dark ? const Color(0x7496e3bf) : Colors.white),
+                        border: Border.all(color: dark ? const Color(0x748491cc) : Colors.white),
                         gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: dark
-                                ? const [Color(0x96214b3c), Color(0x9309221e), Color(0xc014372b)]
+                                ? const [Color(0xa54e192e), Color(0xb8101630), Color(0xb0103371)]
                                 : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
                     child: Material(
                         type: MaterialType.transparency,
@@ -327,7 +327,9 @@ class _Glass extends CustomPainter {
           path,
           stroke
             ..strokeWidth = (gold ? .65 : 1.1)
-            ..color = gold ? const Color(0x44eabe80) : (dark ? Colors.white12 : Colors.white60),
+            ..color = gold
+                ? (dark ? const Color(0x6689bfff) : const Color(0x44eabe80))
+                : (dark ? Colors.white12 : Colors.white60),
         );
       }
     c.save();
@@ -339,7 +341,7 @@ class _Glass extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0x8389ffd2), Color(0x0b38daa1), Color(0x6099f6b8)]
+              ? const [Color(0x93ff324e), Color(0x1018246c), Color(0x96397aff)]
               : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
           stops: const [0, .52, 1],
         ).createShader(bounds),
@@ -349,7 +351,7 @@ class _Glass extends CustomPainter {
       stroke
         ..strokeWidth = 8
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
-        ..color = accent.withValues(alpha: dark ? .42 : .24),
+        ..color = accent.withValues(alpha: dark ? .26 : .24),
     );
     c.restore();
     stroke.maskFilter = null;
@@ -361,9 +363,9 @@ class _Glass extends CustomPainter {
         ..shader = SweepGradient(
           colors: [
             Colors.white60,
-            const Color(0xffffedcc),
+            dark ? const Color(0xff68baff) : const Color(0xffffedcc),
             Colors.white70,
-            dark ? const Color(0xffacffcf) : const Color(0xffacecff),
+            dark ? const Color(0xffff6178) : const Color(0xffacecff),
             Colors.white,
             Colors.white54,
             Colors.white60
@@ -528,9 +530,9 @@ class _ButtonLight extends CustomPainter {
           ..strokeWidth = 1.1
           ..shader = LinearGradient(colors: [
             Colors.white70,
-            dark ? const Color(0x70b6ffcf) : const Color(0x70b6eaff),
+            dark ? const Color(0xeaff6979) : const Color(0x70b6eaff),
             Colors.white24,
-            const Color(0xa6ffe4ba),
+            dark ? const Color(0xff58aaff) : const Color(0xa6ffe4ba),
             Colors.white70
           ]).createShader(rect));
     c.save();
@@ -635,8 +637,8 @@ class _LightPass extends CustomPainter {
   final bool dark;
   @override
   void paint(Canvas c, Size size) {
-    final cold = dark ? const Color(0xff6affbc) : const Color(0xffaa74ff);
-    const warm = Color(0xffffdd96);
+    final cold = dark ? const Color(0xff4bafff) : const Color(0xffaa74ff);
+    final warm = dark ? const Color(0xffff3454) : const Color(0xffffdd96);
     final u = sweep.value;
     if (u > 0 && u < 1) {
       final box = (Offset.zero & size).deflate(1.6);

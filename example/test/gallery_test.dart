@@ -10,7 +10,7 @@ import 'package:luma_drop_example/main.dart';
 void main() {
   testWidgets('switch gallery themes', (tester) async {
     await tester.pumpWidget(const Gallery());
-    await tester.tap(find.text('Emerald'));
+    await tester.tap(find.text('Red + Blue'));
     await tester.pumpAndSettle();
     expect(find.text('Daylight'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
@@ -42,7 +42,7 @@ void main() {
                     child: Column(children: [
                       Row(children: [
                         Icon(Icons.water_drop_outlined,
-                            color: night ? const Color(0xffadffdc) : const Color(0xff7134b9), size: 29),
+                            color: night ? const Color(0xfff5f7ff) : const Color(0xff7134b9), size: 29),
                         const SizedBox(width: 7),
                         Text('LumaDrop',
                             style: TextStyle(
@@ -53,7 +53,7 @@ void main() {
                         const Spacer(),
                         LumaDropButton(
                             icon: night ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                            label: night ? 'Emerald' : 'Daylight',
+                            label: night ? 'Red + Blue' : 'Daylight',
                             onPressed: () {}),
                       ]),
                       const SizedBox(height: 22),
@@ -83,7 +83,7 @@ void main() {
       TestGesture? press;
       for (int k = 0; k < 26; k++) {
         if (k == 5 && (i == 0 || i == 3))
-          press = await tester.startGesture(tester.getCenter(find.text(i == 0 ? 'Daylight' : 'Emerald')));
+          press = await tester.startGesture(tester.getCenter(find.text(i == 0 ? 'Daylight' : 'Red + Blue')));
         if (k == 14) await press?.up();
         await tester.pump(const Duration(milliseconds: 40));
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

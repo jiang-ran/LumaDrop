@@ -8,7 +8,7 @@
 
 The active tab expands to reveal its label. At narrow widths the bar stacks labels below icons. Set `expand: false` to keep this stacked layout at all widths.
 
-The Emerald preset uses a 400 px wide example, a 70 px bar and a 49 px action button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
+The Red + Blue preset uses a 400 px wide example, a 70 px bar and a 49 px action button. Two edge lights sweep on entry and on touch after settling. A brief ripple and glints radiate from the contact point behind the label. Reduced motion turns the effects off.
 
 ## Add to a Flutter app
 
@@ -19,7 +19,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.4.0
+      ref: v0.4.1
 ```
 
 ```dart

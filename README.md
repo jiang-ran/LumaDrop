@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Flutter 示例](example/lib/main.dart)
 
-![浅紫日光与墨绿夜色两款主题的实际组件动画](docs/preview.gif)
+![浅紫日光与红蓝夜色两款主题的实际组件动画](docs/preview.gif)
 
 **LumaDropBar** 选中时展开玻璃胶囊和文字，其余标签仅显示图标。拖动时松手确认，取消手势则回到原位。宽度不足时自动改为上下排列，也可设置 `expand: false` 固定使用上下排列。
 
@@ -19,7 +19,7 @@ dependencies:
   luma_drop:
     git:
       url: https://github.com/jiang-ran/LumaDrop.git
-      ref: v0.4.0
+      ref: v0.4.1
 ```
 
 ```dart
@@ -59,7 +59,7 @@ class _ControlsState extends State<Controls> {
 
 ## 调整手感
 
-- 用 `accent` 调整高光与文字颜色。两款控件默认跟随 Flutter 亮度切换浅紫与薄荷绿。
+- 用 `accent` 调整高光与文字颜色。两款控件默认跟随 Flutter 亮度切换浅紫与红蓝夜色。
 - `blur` 默认 20，设为 0 可关闭背景模糊。透镜通过细线弯折和图文缩放模拟折射。
 - 导航支持 2 至 6 项，需要有限宽度。建议每个标签至少留 48 个逻辑像素。使用短标签，图标与标签数量保持一致。
 - `duration` 默认 455 毫秒，`showThreads: false` 隐藏装饰细线。控件遵循系统减少动画设置。按钮传入 `onPressed: null` 即禁用。

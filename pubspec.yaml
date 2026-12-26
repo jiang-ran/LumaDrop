@@ -1,6 +1,6 @@
 name: luma_drop
 description: Translucent Flutter controls with an elastic lens, touch highlights and drag selection.
-version: 0.4.0
+version: 0.4.1
 publish_to: none
 environment:
   sdk: '>=3.6.0 <4.0.0'

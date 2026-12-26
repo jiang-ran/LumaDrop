@@ -28,7 +28,7 @@ class _GalleryState extends State<Gallery> {
                               constraints: const BoxConstraints(maxWidth: 400),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.water_drop_outlined,
-                                    size: 50, color: night ? const Color(0xffadffdc) : Colors.deepPurple),
+                                    size: 50, color: night ? const Color(0xfff5f7ff) : Colors.deepPurple),
                                 const SizedBox(height: 16),
                                 const Text('LumaDrop',
                                     style: TextStyle(fontSize: 48, fontWeight: FontWeight.w700, letterSpacing: -2.6)),
@@ -42,7 +42,7 @@ class _GalleryState extends State<Gallery> {
                                     onChanged: (i) => setState(() => index = i)),
                                 const SizedBox(height: 36),
                                 LumaDropButton(
-                                    label: night ? 'Daylight' : 'Emerald',
+                                    label: night ? 'Daylight' : 'Red + Blue',
                                     icon: night ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                                     onPressed: () => setState(() => night = !night))
                               ]))))))));
@@ -72,12 +72,12 @@ class _Silk extends CustomPainter {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: night
-                      ? const [Color(0xff071f19), Color(0xff10362b), Color(0xff061916)]
+                      ? const [Color(0xff130c24), Color(0xff0a1028), Color(0xff050e22)]
                       : const [Color(0xffece7ff), Color(0xfffff6f0), Color(0xffc7c2fa)])
               .createShader(rect));
     for (final (x, y, color) in [
-      (0.12, .69, night ? 0xff12684f : 0xffbf98fd),
-      (.88, .25, night ? 0xff40765b : 0xffffd6c5)
+      (0.12, .69, night ? 0xffad1734 : 0xffbf98fd),
+      (.88, .25, night ? 0xff164dc1 : 0xffffd6c5)
     ]) {
       c.drawCircle(
           Offset(s.width * x, s.height * y),
@@ -102,7 +102,9 @@ class _Silk extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = i == 0 ? 1.3 : .6
-            ..color = i == 0 ? const Color(0x9ffbe2ab) : Colors.white.withValues(alpha: (28 - i) * .009));
+            ..color = i == 0
+                ? (night ? const Color(0x9f95caff) : const Color(0x9ffbe2ab))
+                : Colors.white.withValues(alpha: (28 - i) * .009));
     }
   }
 
