@@ -3,6 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luma_drop/luma_drop.dart';
 
 void main() {
+  testWidgets('default and custom palettes follow brightness', (tester) async {
+    for (final mode in Brightness.values) {
+      final light = mode == Brightness.light;
+      for (final custom in [false, true]) {
+        final probe = Builder(builder: (context) {
+          expect(
+              LumaColors.of(context),
+              custom
+                  ? (light ? LumaPalette.ice : LumaPalette.lagoon)
+                  : (light ? LumaPalette.blossom : LumaPalette.twilight));
+          return const SizedBox();
+        });
+        await tester.pumpWidget(Theme(
+            data: ThemeData(brightness: mode),
+            child:
+                custom ? LumaColors(palette: LumaPalette.lagoon, dayPalette: LumaPalette.ice, child: probe) : probe));
+      }
+    }
+  });
   testWidgets('studio defaults match the 400 px reference layout', (tester) async {
     await tester.pumpWidget(MaterialApp(
         home: Center(

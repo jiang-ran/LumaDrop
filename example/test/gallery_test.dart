@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(const Gallery());
     await tester.tap(find.text('Twilight'));
     await tester.pumpAndSettle();
-    expect(find.text('Daylight'), findsOneWidget);
+    expect(find.text('Blossom'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
     await tester.pumpAndSettle();
     expect(tester.widget<LumaDropBar>(find.byType(LumaDropBar)).index, 2);
@@ -32,7 +32,7 @@ void main() {
         await loader.load();
       }
     });
-    Widget stage(bool night, String title) => Theme(
+    Widget stage(bool night, String title, [LumaPalette? day]) => Theme(
         data: ThemeData(fontFamily: 'Demo', brightness: night ? Brightness.dark : Brightness.light),
         child: Material(
             child: Backdrop(
@@ -42,7 +42,7 @@ void main() {
                     child: Column(children: [
                       Row(children: [
                         Icon(Icons.water_drop_outlined,
-                            color: night ? const Color(0xfff5f7ff) : const Color(0xff7134b9), size: 29),
+                            color: night ? const Color(0xfff5f7ff) : (day ?? LumaPalette.blossom).middle, size: 29),
                         const SizedBox(width: 7),
                         Text('LumaDrop',
                             style: TextStyle(
@@ -81,19 +81,27 @@ void main() {
                   'Aurelia',
                   'Sakura'
                 ][i])));
-    await tester.binding.setSurfaceSize(const Size(464, 650));
+    const light = bool.fromEnvironment('LIGHT');
+    Widget swatch(LumaPalette p, String title) => SizedBox(
+        width: 464, child: LumaColors(palette: LumaPalette.twilight, dayPalette: p, child: stage(false, title, p)));
+    await tester.binding.setSurfaceSize(light ? const Size(928, 460) : const Size(464, 650));
     await tester.pumpWidget(MaterialApp(
         home: Center(
             child: RepaintBoundary(
                 key: key,
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: const bool.fromEnvironment('DUO')
+                    children: light
                         ? [
-                            SizedBox(width: 464, child: stage(false, 'Daylight')),
-                            SizedBox(width: 464, child: stage(true, 'Twilight'))
+                            Row(children: [swatch(LumaPalette.pearl, 'Pearl'), swatch(LumaPalette.blossom, 'Blossom')]),
+                            Row(children: [swatch(LumaPalette.ice, 'Ice'), swatch(LumaPalette.lilac, 'Lilac')])
                           ]
-                        : [card(6), card(7), card(8)])))));
+                        : const bool.fromEnvironment('DUO')
+                            ? [
+                                SizedBox(width: 464, child: stage(false, 'Blossom')),
+                                SizedBox(width: 464, child: stage(true, 'Twilight'))
+                              ]
+                            : [card(6), card(7), card(8)])))));
     await tester.pumpAndSettle();
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     int number = 0;

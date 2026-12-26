@@ -12,7 +12,7 @@ section{position:sticky;top:16px}.top,footer{padding:16px 20px;flex-wrap:wrap}st
 </style>
 <header><b>LumaDrop</b><div><button id="reset">恢复默认</button> <button class="primary" id="code">导出 Flutter 代码</button></div></header>
 <main><section><div class="top"><strong>实时预览</strong><div id="theme"><button id="day">浅色</button><button id="night">深色</button><button id="replay">重播流光</button></div></div>
-<div id="swatches" aria-label="深色配色"></div>
+<div id="swatches" aria-label="主题配色"></div>
 <iframe id="preview" title="Flutter 交互预览"></iframe><footer><span>点击或拖动导航栏，试按下方 Save 按钮</span><small id="status">正在加载 Flutter…</small></footer></section>
 <aside><div class="top" style="padding:0"><strong>尺寸与动效</strong><select id="preset"><option value="0">自定义</option><option value="1">精巧</option><option value="2">标准</option><option value="3">宽松</option></select></div><div id="controls"></div>
 <div class="line"><label><input id="threads" type="checkbox"> 显示装饰光线</label><small>自动记住调整</small></div></aside></main>
@@ -21,10 +21,18 @@ section{position:sticky;top:16px}.top,footer{padding:16px 20px;flex-wrap:wrap}st
 const $=id=>document.getElementById(id),frame=$('preview'),key='lumadrop-studio-emerald';
 const groups={'导航栏':[['width','整体宽度',260,680,400],['height','导航高度',48,96,70],['lens','展开增宽',0,125,20],['icon','图标大小',14,32,25],['font','文字大小',10,20,13]],'独立按钮':[['button','按钮高度',36,85,49],['padding','左右内边距',8,65,22],['bi','图标大小',12,32,17],['bf','文字大小',10,22,16]],'玻璃与动画':[['blur','磨砂强度',0,32,20],['duration','切换毫秒',100,1200,455]]};
 const palettes=[['twilight','\u7d2b\u971e\u6d41\u91d1','512c98','b2774c','9b417b'],['aurelia','\u9999\u69df\u66ae\u5149','472080','b67a35','754c82'],['sakura','\u6a31\u7c89\u661f\u4e91','b44073','552f9a','913575'],['amethyst','紫晶鎏金','553490','30205a'],['lagoon','碧海青','00546b','13736d'],['champagne','黑香槟','493425','796044'],['rose','雾玫瑰','873d57','532847'],['glacier','冰川蓝','234779','376990'],['graphite','石墨银','343840','525869']];
-const defaults={night:false,threads:true,palette:'twilight'};let ready=false;
-for(const [id,label,a,b,mid] of palettes){
+const dayPalettes=[
+ ['pearl','白金流光','edd098','ffeed4','fffbf4'],
+ ['blossom','樱粉水晶','fda4c4','ffd9ca','ffedf6'],
+ ['ice','冰蓝琉璃','8fc7ff','92f2f4','ecfaff'],
+ ['lilac','浅紫鎏金','b796ff','ffdb9d','f3eaff'],
+ ['daylight','紫晶微光','bf98fd','ffd6c5','ece7ff']
+];
+const defaults={night:false,threads:true,palette:'twilight',dayPalette:'blossom'};let ready=false;
+for(const [field,options] of [['dayPalette',dayPalettes],['palette',palettes]])for(const [id,label,a,b,mid] of options){
  const btn=document.createElement('button');btn.id=id;btn.textContent=label;btn.style.cssText='--a:#'+a+';--b:#'+b+';--mid:'+(mid?'#'+mid:'color-mix(in srgb,var(--a),var(--b))');
- btn.onclick=()=>{s.night=true;s.palette=id;update()};$('swatches').append(btn)
+ if(field==='dayPalette')btn.style.color='#30253c';
+ btn.onclick=()=>{s[field]=id;update()};$('swatches').append(btn)
 }
 for(const [title,rows] of Object.entries(groups)){
  $('controls').insertAdjacentHTML('beforeend','<h3>'+title+'</h3>');
@@ -35,9 +43,19 @@ for(const [title,rows] of Object.entries(groups)){
  }}
 let s={...defaults};try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
 try{if(localStorage.getItem(key+'-twilight')!=='1'){s.palette=defaults.palette;localStorage.setItem(key+'-twilight','1')}}catch{}
+try{if(localStorage.getItem(key+'-blossom')!=='1'){
+ s.dayPalette=defaults.dayPalette;s.palette=defaults.palette;
+ localStorage.setItem(key+'-blossom','1')
+}}catch{}
 function update(replay=false){
  if(!palettes.some(([id])=>id===s.palette))s.palette=defaults.palette;
- for(const [id] of palettes)$(id).setAttribute('aria-pressed',String(s.night&&s.palette===id));
+ if(!dayPalettes.some(([id])=>id===s.dayPalette))s.dayPalette=defaults.dayPalette;
+ for(const [options,active,visible] of [[dayPalettes,s.dayPalette,!s.night],[palettes,s.palette,s.night]]){
+   for(const [id] of options){
+     $(id).hidden=!visible;
+     $(id).setAttribute('aria-pressed',String(active===id));
+   }
+ }
  for(const row of Object.values(groups).flat()){const id=row[0];$(id).value=s[id];s[id]=+$(id).value;$('o'+id).textContent=s[id]}
  $('threads').checked=s.threads;$('day').classList.toggle('selected',!s.night);$('night').classList.toggle('selected',s.night);
  try{localStorage.setItem(key,JSON.stringify(s))}catch{}
@@ -46,12 +64,12 @@ function update(replay=false){
 }
 window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data==='ready'){ready=true;update()}});
 $('threads').onchange=e=>{s.threads=e.target.checked;update()};$('day').onclick=()=>{s.night=false;update()};$('night').onclick=()=>{s.night=true;update()};$('replay').onclick=()=>update(true);
-$('preset').onchange=e=>{let p=+e.target.value;if(!p)return;s={...defaults,night:s.night,palette:s.palette,...[{}, {width:324,height:50,lens:42,icon:18,font:12,button:40,padding:14,bi:16,bf:12},{},{width:520,height:78,lens:86,icon:25,font:16,button:58,padding:26,bi:22,bf:16}][p]};update()};
+$('preset').onchange=e=>{let p=+e.target.value;if(!p)return;s={...defaults,night:s.night,palette:s.palette,dayPalette:s.dayPalette,...[{}, {width:324,height:50,lens:42,icon:18,font:12,button:40,padding:14,bi:16,bf:12},{},{width:520,height:78,lens:86,icon:25,font:16,button:58,padding:26,bi:22,bf:16}][p]};update()};
 $('reset').onclick=()=>{s={...defaults};$('preset').value=2;update(true)};
 const dialog=document.querySelector('dialog'),txt=document.querySelector('textarea');
 $('code').onclick=()=>{txt.value=`// import 'package:luma_drop/luma_drop.dart';
 // 在 State 中定义 int index = 0;
-LumaColors(palette: LumaPalette.${s.palette}, child: Column(mainAxisSize: MainAxisSize.min, children: [
+LumaColors(palette: LumaPalette.${s.palette}, dayPalette: LumaPalette.${s.dayPalette}, child: Column(mainAxisSize: MainAxisSize.min, children: [
   SizedBox(width: ${s.width}, child: LumaDropBar(
     index: index, onChanged: (i) => setState(() => index = i),
     labels: const ['Home', 'Explore', 'Saved', 'Profile'],

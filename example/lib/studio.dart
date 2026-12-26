@@ -41,6 +41,8 @@ class _StudioState extends State<Studio> {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
         home: LumaColors(
+            dayPalette:
+                LumaPalette.values.firstWhere((p) => p.name == values["dayPalette"], orElse: () => LumaPalette.blossom),
             palette:
                 LumaPalette.values.firstWhere((p) => p.name == values['palette'], orElse: () => LumaPalette.twilight),
             child: Scaffold(

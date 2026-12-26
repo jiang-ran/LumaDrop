@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Night palettes use a dark base, two pools of light and two rim colors.
+/// Palettes use a base, two pools of light and two rim colors.
 enum LumaPalette {
   amethyst(0x100d21, 0x553490, 0x30205a, 0xdcbaff, 0xffdb9f),
   lagoon(0x041820, 0x00546b, 0x13736d, 0x78fbdb, 0x9adaff),
@@ -14,7 +14,14 @@ enum LumaPalette {
   graphite(0x0e1015, 0x343840, 0x525869, 0xc1cadb, 0xffffff),
   twilight(0x160e29, 0x6939b3, 0xb95288, 0xc699ff, 0xffda92, 0xff89bf),
   aurelia(0x211124, 0x472080, 0xc1823f, 0xffcc71, 0xffadcc, 0xc59aff),
-  sakura(0x240d2a, 0xba467e, 0x5934ab, 0xff94be, 0xd8b4ff, 0xffdb99);
+  sakura(0x240d2a, 0xba467e, 0x5934ab, 0xff94be, 0xd8b4ff, 0xffdb99),
+  daylight(0xece7ff, 0xbf98fd, 0xffd6c5, 0xacecff, 0xffedcc, 0x5920a4),
+  pearl(0xfffbf4, 0xedd098, 0xffeed4, 0xd7ab58, 0xffdf92, 0x80500e),
+  blossom(0xffedf6, 0xfda4c4, 0xffd9ca, 0xff77aa, 0xffc09e, 0x9d245a),
+  ice(0xecfaff, 0x8fc7ff, 0x92f2f4, 0x62acff, 0x55e4ee, 0x075993),
+  lilac(0xf3eaff, 0xb796ff, 0xffdb9d, 0xb477ff, 0xffbd56, 0x6924ac);
+
+  bool get customDay => this == pearl || this == blossom || this == ice || this == lilac;
 
   const LumaPalette(this._base, this._left, this._right, this._a, this._b, [this._mid]);
   final int? _mid;
@@ -27,14 +34,19 @@ enum LumaPalette {
   Color get edge => Color(0xff000000 | _b);
 }
 
-/// Applies a night palette to all descendant LumaDrop controls.
+/// Applies light and dark palettes to all descendant LumaDrop controls.
 class LumaColors extends InheritedWidget {
-  const LumaColors({super.key, required this.palette, required super.child});
-  final LumaPalette palette;
-  static LumaPalette of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<LumaColors>()?.palette ?? LumaPalette.twilight;
+  const LumaColors({super.key, required this.palette, this.dayPalette = LumaPalette.blossom, required super.child});
+  final LumaPalette palette, dayPalette;
+  static LumaPalette of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<LumaColors>();
+    return Theme.of(context).brightness == Brightness.light
+        ? scope?.dayPalette ?? LumaPalette.blossom
+        : scope?.palette ?? LumaPalette.twilight;
+  }
+
   @override
-  bool updateShouldNotify(LumaColors oldWidget) => oldWidget.palette != palette;
+  bool updateShouldNotify(LumaColors oldWidget) => oldWidget.palette != palette || oldWidget.dayPalette != dayPalette;
 }
 
 /// Controlled glass navigation. Supply two to six short labels, matching icons
@@ -133,7 +145,11 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final count = widget.labels.length;
     final still = MediaQuery.disableAnimationsOf(context);
-    final ink = dark ? const Color(0xffe2e7ff) : const Color(0xff534b69);
+    final ink = dark
+        ? const Color(0xffe2e7ff)
+        : palette.customDay
+            ? Color.lerp(palette.middle, const Color(0xff534b69), .65)!
+            : const Color(0xff534b69);
     final accent = widget.accent ?? _accent(dark, palette);
     return _Frost(
         dark: dark,
@@ -268,7 +284,7 @@ class _LumaDropBarState extends State<LumaDropBar> with SingleTickerProviderStat
 }
 
 Color _accent(bool dark, LumaPalette palette) =>
-    dark ? Color.lerp(palette.shine, Colors.white, .48)! : const Color(0xff5920a4);
+    dark ? Color.lerp(palette.shine, Colors.white, .48)! : palette.middle ?? const Color(0xff5920a4);
 
 class _Frost extends StatelessWidget {
   const _Frost({this.enabled = true, required this.dark, required this.blur, required this.child});
@@ -283,7 +299,11 @@ class _Frost extends StatelessWidget {
     return DecoratedBox(
         decoration: BoxDecoration(borderRadius: radius, boxShadow: [
           BoxShadow(
-              color: dark ? Colors.black26 : const Color(0x20532a86),
+              color: dark
+                  ? Colors.black26
+                  : palette.customDay
+                      ? palette.middle!.withValues(alpha: .13)
+                      : const Color(0x20532a86),
               blurRadius: 20,
               offset: const Offset(0, 9),
               spreadRadius: -4)
@@ -307,7 +327,9 @@ class _Frost extends StatelessWidget {
                                         .withValues(alpha: .73),
                                     Color.lerp(palette.base, palette.right, .42)!.withValues(alpha: .7)
                                   ]
-                                : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
+                                : palette.customDay
+                                    ? [Colors.white70, palette.base.withValues(alpha: .46), Colors.white70]
+                                    : const [Color(0x94ffffff), Color(0x6efaf5ff), Color(0xafFFFFFF)])),
                     child: Material(
                         type: MaterialType.transparency,
                         child: _Gleam(dark: dark, enabled: enabled, child: RepaintBoundary(child: child)))))));
@@ -346,7 +368,11 @@ class _Glass extends CustomPainter {
     c.drawPath(
         rim.shift(const Offset(0, 3)),
         Paint()
-          ..color = dark ? Colors.black38 : const Color(0x60543680)
+          ..color = dark
+              ? Colors.black38
+              : palette.customDay
+                  ? palette.middle!.withValues(alpha: .32)
+                  : const Color(0x60543680)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     c.restore();
     final stroke = Paint()..style = PaintingStyle.stroke;
@@ -370,7 +396,11 @@ class _Glass extends CustomPainter {
           stroke
             ..strokeWidth = (gold ? .65 : 1.1)
             ..color = gold
-                ? (dark ? palette.edge.withValues(alpha: .44) : const Color(0x44eabe80))
+                ? (dark
+                    ? palette.edge.withValues(alpha: .44)
+                    : palette.customDay
+                        ? palette.edge.withValues(alpha: .55)
+                        : const Color(0x44eabe80))
                 : (dark ? Colors.white12 : Colors.white60),
         );
       }
@@ -388,7 +418,9 @@ class _Glass extends CustomPainter {
                   palette.middle?.withValues(alpha: .14) ?? palette.base.withValues(alpha: .08),
                   palette.edge.withValues(alpha: .21)
                 ]
-              : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
+              : palette.customDay
+                  ? [Colors.white, palette.shine.withValues(alpha: .16), Colors.white60]
+                  : const [Color(0xceffffff), Color(0x0da580d8), Color(0x70ffffff)],
           stops: const [0, .52, 1],
         ).createShader(bounds),
     );
@@ -409,9 +441,9 @@ class _Glass extends CustomPainter {
         ..shader = SweepGradient(
           colors: [
             Colors.white60,
-            dark ? palette.edge : const Color(0xffffedcc),
+            palette.edge,
             dark ? palette.middle ?? Colors.white70 : Colors.white70,
-            dark ? palette.shine : const Color(0xffacecff),
+            palette.shine,
             Colors.white,
             Colors.white54,
             Colors.white60
@@ -579,9 +611,17 @@ class _ButtonLight extends CustomPainter {
           ..strokeWidth = 1.1
           ..shader = LinearGradient(colors: [
             dark ? palette.middle ?? Colors.white70 : Colors.white70,
-            dark ? palette.shine : const Color(0x70b6eaff),
+            dark
+                ? palette.shine
+                : palette.customDay
+                    ? palette.shine.withValues(alpha: .65)
+                    : const Color(0x70b6eaff),
             Colors.white24,
-            dark ? palette.edge : const Color(0xa6ffe4ba),
+            dark
+                ? palette.edge
+                : palette.customDay
+                    ? palette.edge.withValues(alpha: .82)
+                    : const Color(0xa6ffe4ba),
             Colors.white70
           ]).createShader(rect));
     c.save();
@@ -690,8 +730,16 @@ class _LightPass extends CustomPainter {
   final bool dark;
   @override
   void paint(Canvas c, Size size) {
-    final cold = dark ? palette.edge : const Color(0xffaa74ff);
-    final warm = dark ? palette.shine : const Color(0xffffdd96);
+    final cold = dark
+        ? palette.edge
+        : palette.customDay
+            ? palette.shine
+            : const Color(0xffaa74ff);
+    final warm = dark
+        ? palette.shine
+        : palette.customDay
+            ? palette.edge
+            : const Color(0xffffdd96);
     final u = sweep.value;
     if (u > 0 && u < 1) {
       final box = (Offset.zero & size).deflate(1.6);
