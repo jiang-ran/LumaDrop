@@ -34,8 +34,9 @@ for(const [title,rows] of Object.entries(groups)){
  $(id).oninput=()=>{s[id]=+$(id).value;$('preset').value=0;update()};
  }}
 let s={...defaults};try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+try{if(localStorage.getItem(key+'-twilight')!=='1'){s.palette=defaults.palette;localStorage.setItem(key+'-twilight','1')}}catch{}
 function update(replay=false){
- if(!palettes.some(([id])=>id===s.palette))s.palette='amethyst';
+ if(!palettes.some(([id])=>id===s.palette))s.palette=defaults.palette;
  for(const [id] of palettes)$(id).setAttribute('aria-pressed',String(s.night&&s.palette===id));
  for(const row of Object.values(groups).flat()){const id=row[0];$(id).value=s[id];s[id]=+$(id).value;$('o'+id).textContent=s[id]}
  $('threads').checked=s.threads;$('day').classList.toggle('selected',!s.night);$('night').classList.toggle('selected',s.night);

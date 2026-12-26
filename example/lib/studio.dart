@@ -42,7 +42,7 @@ class _StudioState extends State<Studio> {
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
         home: LumaColors(
             palette:
-                LumaPalette.values.firstWhere((p) => p.name == values['palette'], orElse: () => LumaPalette.amethyst),
+                LumaPalette.values.firstWhere((p) => p.name == values['palette'], orElse: () => LumaPalette.twilight),
             child: Scaffold(
                 body: Backdrop(
                     night: dark,

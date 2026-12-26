@@ -42,7 +42,7 @@ class _GalleryState extends State<Gallery> {
                                     onChanged: (i) => setState(() => index = i)),
                                 const SizedBox(height: 36),
                                 LumaDropButton(
-                                    label: night ? 'Daylight' : 'Amethyst',
+                                    label: night ? 'Daylight' : 'Twilight',
                                     icon: night ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                                     onPressed: () => setState(() => night = !night))
                               ]))))))));

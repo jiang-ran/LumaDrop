@@ -32,7 +32,7 @@ class LumaColors extends InheritedWidget {
   const LumaColors({super.key, required this.palette, required super.child});
   final LumaPalette palette;
   static LumaPalette of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<LumaColors>()?.palette ?? LumaPalette.amethyst;
+      context.dependOnInheritedWidgetOfExactType<LumaColors>()?.palette ?? LumaPalette.twilight;
   @override
   bool updateShouldNotify(LumaColors oldWidget) => oldWidget.palette != palette;
 }

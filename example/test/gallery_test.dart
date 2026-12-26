@@ -10,7 +10,7 @@ import 'package:luma_drop_example/main.dart';
 void main() {
   testWidgets('switch gallery themes', (tester) async {
     await tester.pumpWidget(const Gallery());
-    await tester.tap(find.text('Amethyst'));
+    await tester.tap(find.text('Twilight'));
     await tester.pumpAndSettle();
     expect(find.text('Daylight'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.favorite_border_rounded));
@@ -85,7 +85,15 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: Center(
             child: RepaintBoundary(
-                key: key, child: Column(mainAxisSize: MainAxisSize.min, children: [card(6), card(7), card(8)])))));
+                key: key,
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const bool.fromEnvironment('DUO')
+                        ? [
+                            SizedBox(width: 464, child: stage(false, 'Daylight')),
+                            SizedBox(width: 464, child: stage(true, 'Twilight'))
+                          ]
+                        : [card(6), card(7), card(8)])))));
     await tester.pumpAndSettle();
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     int number = 0;
